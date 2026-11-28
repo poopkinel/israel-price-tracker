@@ -1,0 +1,91 @@
+date,store,product_id,url,sale_since,result,job_id,submitted_at
+2026-11-29,fox,14594131394930,https://fox.co.il/products/9155970500,2026-10-27,submitted,spn2-d094fe0e956dc6fed43f072c51aa64ed8027e7e6,2026-11-28T22:21:42
+2026-11-29,fox,14590685249906,https://fox.co.il/products/9345360500,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:21:43
+2026-11-29,fox,14590771331442,https://fox.co.il/products/9324710100,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:21:43
+2026-11-29,fox,14619627127154,https://fox.co.il/products/9155963800,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:21:46
+2026-11-29,fox,14620221047154,https://fox.co.il/products/גרביון,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:21:47
+2026-11-29,fox,14591100649842,https://fox.co.il/products/9345210700,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:21:50
+2026-11-29,megasport,10319011184776,https://www.megasport.co.il/products/adkg2462,2026-10-27,submitted,spn2-24a74da0b31ccf96da6a7e30d6a265088e36a7db,2026-11-28T22:21:52
+2026-11-29,megasport,8570849558664,https://www.megasport.co.il/products/sk401675nbkgy,2026-10-27,submitted,spn2-d1646e1c4bad4f79bb150238ef2afb603b9dd7ab,2026-11-28T22:21:56
+2026-11-29,megasport,8570847789192,https://www.megasport.co.il/products/adid0308,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:22:00
+2026-11-29,megasport,8570791461000,https://www.megasport.co.il/products/re100008494,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:22:00
+2026-11-29,megasport,10319011217544,https://www.megasport.co.il/products/adkt5267,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:22:00
+2026-11-29,megasport,8570862534792,https://www.megasport.co.il/products/adiy0706,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:22:05
+2026-11-29,megasport,8570861224072,https://www.megasport.co.il/products/ua1382582100,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:22:05
+2026-11-29,megasport,8564018479240,https://www.megasport.co.il/products/ninessa764001,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:22:09
+2026-11-29,factory54,9277772300510,https://factory54.co.il/products/polo-ralph-lauren-classic-fit-linen-shirt-orange-211970730-521,2026-10-27,submitted,spn2-fbd3fa0e199f24b4c964634df80cad2045fb963a,2026-11-28T22:22:09
+2026-11-29,factory54,9277772562654,https://factory54.co.il/products/polo-ralph-lauren-classic-fit-linen-shirt-blue-211970730-519,2026-10-27,submitted,spn2-27326725c14de971cf83c30ebdd25ea027176491,2026-11-28T22:22:09
+2026-11-29,factory54,9277775446238,https://factory54.co.il/products/polo-ralph-lauren-cotton-canvas-jacket-blue-211936442-004,2026-10-27,submitted,spn2-2bc8ac2ff36305d0cf661d390b64b882bd8ff504,2026-11-28T22:22:09
+2026-11-29,factory54,9283058532574,https://factory54.co.il/products/polo-ralph-lauren-bedford-leather-suede-sneakers-white-809961181-001,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:23:00
+2026-11-29,factory54,9282712797406,https://factory54.co.il/products/lululemon-back-to-life-sport-bottle-24oz-straw-lid-blue-lu9ba8s-068578,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:23:00
+2026-11-29,factory54,9283039133918,https://factory54.co.il/products/ck-cotton-hat-beige-lv04k5024g-vfu,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:23:02
+2026-11-29,factory54,9277777346782,https://factory54.co.il/products/polo-ralph-lauren-relaxed-wide-leg-jeans-blue-211969380-001,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:23:04
+2026-11-29,factory54,9283064463582,https://factory54.co.il/products/ck-baby-rib-tank-white-lv047c201g-yaa,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:23:04
+2026-11-29,factory54,9283081568478,https://factory54.co.il/products/ck-cotton-hat-white-lv04f5044g-ybh,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:23:04
+2026-11-29,commeilfaut,8124758261848,https://comme-il-faut.com/products/blue-denim-jacket-relaxed-fit,2026-10-27,submitted,spn2-88e46278f97d4228adacc1a5e6e2cced23e62a1d,2026-11-28T22:23:09
+2026-11-29,commeilfaut,7752688074840,https://comme-il-faut.com/products/red-q-t-shirt,2026-10-27,submitted,spn2-97d785851254451fc914aaeb90bffdc629fbf889,2026-11-28T22:23:09
+2026-11-29,commeilfaut,8060030746712,https://comme-il-faut.com/products/77406-shoes,2026-10-27,submitted,spn2-37299dff40ef192d9e43e35e9f03f6e0f831805c,2026-11-28T22:23:10
+2026-11-29,commeilfaut,8183568400472,https://comme-il-faut.com/products/black-tailored-jacket,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:24:03
+2026-11-29,commeilfaut,7561712697432,https://comme-il-faut.com/products/stone-sharon-pants-אבן,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:24:03
+2026-11-29,commeilfaut,7561964093528,https://comme-il-faut.com/products/כובע-fuck-fast-fashion-שחור,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:24:03
+2026-11-29,commeilfaut,8296776171608,https://comme-il-faut.com/products/סנדלים-dean-שחור,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:24:07
+2026-11-29,commeilfaut,8138985406552,https://comme-il-faut.com/products/מוקסין-elisabetta-שחור-לבן,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:24:07
+2026-11-29,commeilfaut,7608984600664,https://comme-il-faut.com/products/printed-notebook-shirt,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:24:08
+2026-11-29,gertrud,7761843585206,https://gertrudshop.com/products/copy-of-חולצת-רובי-2,2026-10-27,submitted,spn2-a2052a28112a6565424fd56296643d0047634c53,2026-11-28T22:24:13
+2026-11-29,gertrud,8083074515126,https://gertrudshop.com/products/וסט-דנוטה,2026-10-27,submitted,spn2-d4ef1fd7fc65915d1afcfffaf0844f96e9ece1a8,2026-11-28T22:24:13
+2026-11-29,gertrud,8085499052214,https://gertrudshop.com/products/חולצת-סלין-copy-4,2026-10-27,submitted,spn2-e7b33c1038e0fdd9e3cc5a09d2f486158b1982b3,2026-11-28T22:24:13
+2026-11-29,gertrud,8105949233334,https://gertrudshop.com/products/גקט-לורנזו-copy,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:25:02
+2026-11-29,gertrud,8105947660470,https://gertrudshop.com/products/מכנס-דאגלס-קורדרוי-copy-1,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:25:03
+2026-11-29,gertrud,8037826822326,https://gertrudshop.com/products/גופיית-פליפה,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:25:03
+2026-11-29,gertrud,8104541356214,https://gertrudshop.com/products/גקט-בקרדי-copy,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:25:06
+2026-11-29,gertrud,7982299250870,https://gertrudshop.com/products/חולצת-סטולי-2,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:25:06
+2026-11-29,gertrud,8090350518454,https://gertrudshop.com/products/וסט-דנוטה-גינס,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:25:07
+2026-11-29,netaefrati,9034447716567,https://netaefrati.com/products/james-short-black,2026-10-27,submitted,spn2-e843a492ae93dbd6dad54c8c7d36473983c2da53,2026-11-28T22:25:12
+2026-11-29,netaefrati,9034453516503,https://netaefrati.com/products/bianco-pants-green,2026-10-27,submitted,spn2-e35864f76cbdbe6c8cf48e25c53b718b20e35820,2026-11-28T22:25:12
+2026-11-29,netaefrati,9034448699607,https://netaefrati.com/products/tommy-hoodie-dress-gray,2026-10-27,submitted,spn2-e7dce7071347e072da4452cedcfbf05d17c08eb2,2026-11-28T22:25:12
+2026-11-29,netaefrati,9034440540375,https://netaefrati.com/products/adrian-skirt-blue,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:02
+2026-11-29,netaefrati,9034444964055,https://netaefrati.com/products/emanuel-bodysuit-camel,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:03
+2026-11-29,netaefrati,9034464624855,https://netaefrati.com/products/andrea-strapless-top-white,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:04
+2026-11-29,ronenchen,15149097615405,https://ronenchen.co.il/products/32255-di-nur-pants,2026-10-27,submitted,spn2-0771ad9d9f1ebb9a391e8d153b94af96c379826c,2026-11-28T22:26:06
+2026-11-29,netaefrati,9034464723159,https://netaefrati.com/products/andrea-strapless-top-yellow,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:06
+2026-11-29,netaefrati,9034458595543,https://netaefrati.com/products/valentina-dress-black,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:06
+2026-11-29,netaefrati,9034444865751,https://netaefrati.com/products/emanuel-bodysuit-white,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:10
+2026-11-29,ronenchen,15252226277421,https://ronenchen.co.il/products/תיק-החופשה-קטן,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:11
+2026-11-29,ronenchen,8172779765805,https://ronenchen.co.il/products/מכנסי-נירה,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:15
+2026-11-29,ronenchen,8172778389549,https://ronenchen.co.il/products/מכנסי-בריסביין,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:15
+2026-11-29,ronenchen,8172787007533,https://ronenchen.co.il/products/מכנסי-צפנת,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:20
+2026-11-29,ronenchen,15136197541933,https://ronenchen.co.il/products/avivit-shirt-14689,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:20
+2026-11-29,salinka,58737,https://salinka.co.il/product/%d7%a1%d7%a0%d7%93%d7%9c-%d7%a2%d7%a8%d7%91-emma-24,2026-10-27,submitted,spn2-0a44372d8a8a0b4f61c39c19ea8eef21cd4a1ddf,2026-11-28T22:26:24
+2026-11-29,ronenchen,15148345163821,https://ronenchen.co.il/products/eliora-shirt-14694,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-11-28T22:26:25
+2026-11-29,salinka,58869,https://salinka.co.il/product/%d7%a1%d7%a0%d7%93%d7%9c-%d7%a4%d7%9c%d7%98%d7%a4%d7%95%d7%a8%d7%9e%d7%94-%d7%99%d7%94%d7%9c%d7%95%d7%9e%d7%99%d7%9d-bar,2026-10-27,submitted,spn2-655e4e1d4c820a5c17a7d95b4b11cd88b7f67545,2026-11-28T22:26:29
+2026-11-29,salinka,714792,https://salinka.co.il/product/%d7%a0%d7%a2%d7%9c-%d7%a2%d7%a8%d7%91-lydia-12,2026-10-27,submitted,spn2-74049fe74bf5c6093322a3dc11d8bc1691bad4cb,2026-11-28T22:27:02
+2026-11-29,salinka,60122,https://salinka.co.il/product/%d7%a9%d7%9e%d7%9c%d7%aa-%d7%a2%d7%a8%d7%91-%d7%a8%d7%95%d7%9d,2026-10-27,submitted,spn2-e4eab67f107eaf8d2b10c0c83d3a3520c5d9584d,2026-11-28T22:27:02
+2026-11-29,salinka,944014,https://salinka.co.il/product/%d7%a9%d7%9e%d7%9c%d7%aa-%d7%a2%d7%a8%d7%91-%d7%9c%d7%95%d7%9e%d7%99%d7%a8-%d7%9c%d7%91%d7%9f,2026-10-27,submitted,spn2-197d68ae87afaca005d7714e7e547e63d4bcd799,2026-11-28T22:27:02
+2026-11-29,salinka,802045,https://salinka.co.il/product/%d7%a0%d7%a2%d7%9c-%d7%a2%d7%a8%d7%91-miran-5,2026-10-27,submitted,spn2-18883eeb37e05ef4907fb4f207574d1310b3edec,2026-11-28T22:28:04
+2026-11-29,salinka,944172,https://salinka.co.il/product/%d7%a9%d7%9e%d7%9c%d7%aa-%d7%a2%d7%a8%d7%91-%d7%a0%d7%99%d7%a1%d7%90%d7%9f-%d7%9c%d7%91%d7%9f,2026-10-27,submitted,spn2-3e21284676a126b04bd442383fb2f8414517d75c,2026-11-28T22:28:04
+2026-11-29,salinka,944024,https://salinka.co.il/product/%d7%a9%d7%9e%d7%9c%d7%aa-%d7%a2%d7%a8%d7%91-%d7%9c%d7%95%d7%9e%d7%99%d7%a8-%d7%95%d7%a8%d7%95%d7%93,2026-10-27,submitted,spn2-640ce306625413e98972da0cb39e08260a31f714,2026-11-28T22:28:04
+2026-11-29,princessa,10176,https://www.princessafashion.com/shop/clothes/shirts/crop-shirts/crop-shirt-mili-pink/,2026-10-27,submitted,spn2-62a2aebe78ee8cd6660abafe44d7269d7fcdae64,2026-11-28T22:29:02
+2026-11-29,princessa,13894,https://www.princessafashion.com/shop/clothes/shirts/knitwear/cardigan-kiyoto-black-and-white/,2026-10-27,submitted,spn2-3d9aaaf4cc6fed60de6c64d1dfd15c0e5445ca01,2026-11-28T22:29:02
+2026-11-29,princessa,11643,https://www.princessafashion.com/shop/swimwear/bikini-swimwear/swimwear-bikini-doll-princess-green-blue/,2026-10-27,submitted,spn2-bc4c32cfad66f2547ea2f85c629b5e03eee322c9,2026-11-28T22:29:02
+2026-11-29,princessa,10607,https://www.princessafashion.com/shop/clothes/shirts/tops/top-zigi-pink-white/,2026-10-27,submitted,spn2-d2f145fb8e0007d36cb3531bd2ef7b351d0c1a6f,2026-11-28T22:30:00
+2026-11-29,princessa,11682,https://www.princessafashion.com/shop/swimwear/one-piece-swimwear/swimwear-shine-princess-purple/,2026-10-27,submitted,spn2-a15eda5fc4e4a356c9fe8566688c2e8e990b7751,2026-11-28T22:30:00
+2026-11-29,princessa,13375,https://www.princessafashion.com/shop/clothes/suits/pants-suits/short-pants-suit-dave-brown-stripes/,2026-10-27,submitted,spn2-bb73f0fe1f3c5da723908276f660f7634c7b77a8,2026-11-28T22:30:00
+2026-11-29,princessa,17530,https://www.princessafashion.com/shop/swimwear/shapewear-swimwear/dreamy-doll-princess/,2026-10-27,recent,,2026-11-28T22:31:03
+2026-11-29,princessa,15138,https://www.princessafashion.com/shop/clothes/overalls/long-overalls/overall-ofek-grey/,2026-10-27,submitted,spn2-461afe7bf2a6d27b1246f52aa2459622f064d682,2026-11-28T22:31:03
+2026-11-29,princessa,14907,https://www.princessafashion.com/shop/clothes/suits/pants-suits/pants-suit-bella-light-blue/,2026-10-27,submitted,spn2-305bcbf7303da87852305e8aeb47bdbc145dd6a6,2026-11-28T22:31:03
+2026-11-29,princessa,16813,https://www.princessafashion.com/shop/swimwear/shapewear-swimwear/doll-princess-all-white/,2026-10-27,submitted,spn2-9e5bd3ffe798ecb0145ca3cc203255e59eaa791f,2026-11-28T22:31:07
+2026-11-29,princessa,14716,https://www.princessafashion.com/shop/clothes/pants/long-pants/long-pants-naoras-black/,2026-10-27,submitted,spn2-01d89b4f3b94c3558f8d90ffe9537acdef9a3aed,2026-11-28T22:32:01
+2026-11-29,princessa,18231,https://www.princessafashion.com/shop/clothes/pants/short-pants/short-pants-joey-black/,2026-10-27,submitted,spn2-5f3be2c9d3e97d26a9d11a5b590be9fc791acb78,2026-11-28T22:32:01
+2026-11-29,princessa,19604,https://www.princessafashion.com/shop/swimwear/bikini-swimwear/bikini-chic-princess-jeans-w-white/,2026-10-27,submitted,spn2-4c13e040847833c1aa920adfa795b65b6e1f4941,2026-11-28T22:32:01
+2026-11-29,princessa,17825,https://www.princessafashion.com/shop/swimwear/one-piece-swimwear/onepiece-swimwear-star-princess-black/,2026-10-27,submitted,spn2-6087de932e740fbc5d7bcee007f3f15fa062183d,2026-11-28T22:33:04
+2026-11-29,princessa,17911,https://www.princessafashion.com/shop/clothes/suits/skirt-suits/mini-skirt-satin-suit-pola-beige/,2026-10-27,submitted,spn2-00f20a519269ea1c121bcffdf6ea146f2212dd2d,2026-11-28T22:33:04
+2026-11-29,princessa,20048,https://www.princessafashion.com/shop/clothes/skirts/mini-skirts/mini-skirt-suei-pink/,2026-10-27,submitted,spn2-777f45db1dccea7d6fe0fe5cdecd8a51ba8c5e17,2026-11-28T22:33:04
+2026-11-29,princessa,20008,https://www.princessafashion.com/shop/clothes/suits/pants-suits/pants-suit-modi-green/,2026-10-27,submitted,spn2-0ef61566beb8fb6a733832e57f07d22a24f8eb90,2026-11-28T22:34:03
+2026-11-29,princessa,26380,https://www.princessafashion.com/shop/clothes/shirts/tops/sleeveless-knitwear-and-scarf-amber-black/,2026-10-27,submitted,spn2-265808affdf401e822c23193a243346eddadaa49,2026-11-28T22:34:03
+2026-11-29,princessa,22455,https://www.princessafashion.com/shop/clothes/suits/pants-suits/pants-suit-sheri-beige/,2026-10-27,submitted,spn2-63d75717b9269a88c1e885ab6864ab0ca156e61a,2026-11-28T22:34:04
+2026-11-29,princessa,28663,https://www.princessafashion.com/shop/clothes/suits/pants-suits/pants-suit-maisy-black/,2026-10-27,submitted,spn2-cd383e0de63048969e1e956887aa5952a6c61147,2026-11-28T22:35:02
+2026-11-29,princessa,31029,https://www.princessafashion.com/shop/clothes/shirts/button-shirts/buttons-shirt-milano-beige/,2026-10-27,submitted,spn2-3c03c4a5b13a8dfc415b57730da603df3e4a4ab0,2026-11-28T22:35:02
+2026-11-29,princessa,23781,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/basic-long-sleeve-mariane-brown/,2026-10-27,submitted,spn2-57841679d80be3556a8cf667915c7c40f5ae6619,2026-11-28T22:35:02
+2026-11-29,princessa,35902,https://www.princessafashion.com/shop/clothes/pants/short-pants/barmuda-pants-neil-white/,2026-10-27,submitted,spn2-9a5343037f0c1d26d24a1c690dd10e79d7e2db5a,2026-11-28T22:36:00
+2026-11-29,princessa,32996,https://www.princessafashion.com/shop/clothes/shirts/button-shirts/buttons-shirt-sherin-light-blue/,2026-10-27,submitted,spn2-26508db4d25fc7c0f4ec5bf85bc41784106996a0,2026-11-28T22:36:02
+2026-11-29,princessa,27320,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/long-sleeve-aimee-beige/,2026-10-27,submitted,spn2-786662c1b008b9c9382f0709bc98ab2e55c82b45,2026-11-28T22:36:03
