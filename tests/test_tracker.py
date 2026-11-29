@@ -136,6 +136,16 @@ class TrackerTest(unittest.TestCase):
             report.main()
         text = (self.tmp / "REPORT.md").read_text(encoding="utf-8")
         self.assertIn("| S | c | ✅ | 1 | 1 | 100% | 1 | 0 | 0 | 0 | 0 |", text)  # on sale since the first day
+        self.assertNotIn(report.ARCHIVE_LEGEND, text)  # no archive log yet, so no archive table
+
+    def test_report_explains_archive_results(self):
+        stores = [{"id": "s", "name": "S", "category": "c", "platform": "shopify", "base": "https://x"}]
+        common.append_csv(archive.ARCHIVE_LOG / "2026-01-01.csv", [{"date": "2026-01-01", "store": "s", "result": "submitted"}], archive.LOG_FIELDS)
+        with mock.patch.object(report, "load_stores", return_value=stores):
+            report.main()
+        text = (self.tmp / "REPORT.md").read_text(encoding="utf-8")
+        self.assertIn("| 2026-01-01 | submitted: 1 |", text)
+        self.assertIn(report.ARCHIVE_LEGEND, text)  # "submitted" is not proof of a saved copy
 
 
 class TodaysTargetsTest(unittest.TestCase):
