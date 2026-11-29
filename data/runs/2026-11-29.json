@@ -2,27 +2,27 @@
  {
   "id": "fox",
   "platform": "shopify",
-  "seen": 2767,
-  "on_sale": 2383,
-  "changes": 0,
+  "seen": 2792,
+  "on_sale": 2410,
+  "changes": 27,
   "status": "ok",
   "seconds": 19
  },
  {
   "id": "megasport",
   "platform": "shopify",
-  "seen": 1630,
-  "on_sale": 1075,
-  "changes": 0,
+  "seen": 1639,
+  "on_sale": 1076,
+  "changes": 8,
   "status": "ok",
   "seconds": 7
  },
  {
   "id": "factory54",
   "platform": "shopify",
-  "seen": 17167,
-  "on_sale": 788,
-  "changes": 0,
+  "seen": 17163,
+  "on_sale": 789,
+  "changes": 1,
   "status": "ok",
   "seconds": 70
  },
@@ -56,9 +56,9 @@
  {
   "id": "ronenchen",
   "platform": "shopify",
-  "seen": 825,
+  "seen": 828,
   "on_sale": 617,
-  "changes": 0,
+  "changes": 4,
   "status": "ok",
   "seconds": 4
  },
@@ -69,7 +69,7 @@
   "on_sale": 30,
   "changes": 0,
   "status": "ok",
-  "seconds": 12
+  "seconds": 11
  },
  {
   "id": "princessa",
@@ -87,7 +87,7 @@
   "on_sale": 0,
   "changes": 0,
   "status": "ok",
-  "seconds": 10
+  "seconds": 9
  },
  {
   "id": "gadgetline",
@@ -96,7 +96,7 @@
   "on_sale": 288,
   "changes": 0,
   "status": "ok",
-  "seconds": 15
+  "seconds": 14
  },
  {
   "id": "cwc",
@@ -117,9 +117,9 @@
   "platform": "shopify",
   "seen": 21528,
   "on_sale": 7492,
-  "changes": 2,
+  "changes": 0,
   "status": "ok",
-  "seconds": 98
+  "seconds": 88
  },
  {
   "id": "foxhome",
@@ -133,18 +133,18 @@
  {
   "id": "shilav",
   "platform": "shopify",
-  "seen": 6228,
+  "seen": 6233,
   "on_sale": 0,
-  "changes": 0,
+  "changes": 5,
   "status": "ok",
-  "seconds": 26
+  "seconds": 25
  },
  {
   "id": "nammal",
   "platform": "woocommerce",
-  "seen": 399,
+  "seen": 400,
   "on_sale": 126,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
   "seconds": 9
  },
@@ -158,11 +158,11 @@
  {
   "id": "betili",
   "platform": "magento",
-  "seen": 5694,
-  "on_sale": 4939,
-  "changes": 0,
+  "seen": 5657,
+  "on_sale": 4940,
+  "changes": 29,
   "status": "ok",
-  "seconds": 30
+  "seconds": 35
  },
  {
   "id": "ahava",
@@ -176,7 +176,7 @@
  {
   "id": "dealcosmetics",
   "platform": "shopify",
-  "seen": 5349,
+  "seen": 5347,
   "on_sale": 1705,
   "changes": 0,
   "status": "ok",
