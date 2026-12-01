@@ -957,3 +957,109 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-01,betili,110675,https://www.betili-shop.com/110675.html,2026-10-27,submitted,spn2-57a825d940c35a5b778f22f9a2cbd165545d6c72,2026-12-01T10:32:01
 2026-12-01,betili,110703,https://www.betili-shop.com/110703.html,2026-10-27,submitted,spn2-61ad16f6d77afe4cb2cc903e7e52fa7b1aceebf7,2026-12-01T10:32:01
 2026-12-01,betili,110659,https://www.betili-shop.com/110659.html,2026-10-27,submitted,spn2-a14b39bded0d4e2b03ead3b6c1d815841b65f9c7,2026-12-01T10:32:04
+2026-12-01,fox,14718759043442,https://fox.co.il/products/9269030500,2026-10-27,submitted,spn2-5132e9240b02b72c58b73350a6c620e4b0499f6b,2026-12-01T19:42:35
+2026-12-01,fox,14725215224178,https://fox.co.il/products/9342500500,2026-10-27,submitted,spn2-e255d323471f1472a5458614bd65917d0072d65a,2026-12-01T19:42:35
+2026-12-01,fox,14703507833202,https://fox.co.il/products/9324856000,2026-10-27,submitted,spn2-e4d95ce745361ff7b891ceb90140f47e50089269,2026-12-01T19:42:35
+2026-12-01,fox,14725106991474,https://fox.co.il/products/9342510500,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:43:03
+2026-12-01,fox,14713885589874,https://fox.co.il/products/9324830700,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:43:03
+2026-12-01,fox,14725215289714,https://fox.co.il/products/9342509400,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:43:03
+2026-12-01,fox,14783506055538,https://fox.co.il/products/5325749300,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:43:08
+2026-12-01,fox,14961575887218,https://fox.co.il/products/1822190100,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:43:08
+2026-12-01,fox,14766464991602,https://fox.co.il/products/9270159401,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:43:08
+2026-12-01,megasport,8570838024328,https://www.megasport.co.il/products/ua1369771001,2026-10-27,submitted,spn2-88cf2ff33e04e93d307f22dc9840534645121d14,2026-12-01T19:43:12
+2026-12-01,megasport,8570861518984,https://www.megasport.co.il/products/ua1383559001,2026-10-27,submitted,spn2-fa086c992896c72fdc646b43e3eb6b5fe83efada,2026-12-01T19:43:13
+2026-12-01,megasport,8570838941832,https://www.megasport.co.il/products/sk232450gry,2026-10-27,submitted,spn2-144b535f7fe45fef160558a9008327606bbfacb1,2026-12-01T19:43:13
+2026-12-01,megasport,8570922664072,https://www.megasport.co.il/products/ua1382831100,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:44:03
+2026-12-01,megasport,8570911752328,https://www.megasport.co.il/products/adjj2605,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:44:03
+2026-12-01,megasport,8570927087752,https://www.megasport.co.il/products/adjh9051,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:44:03
+2026-12-01,megasport,8570885767304,https://www.megasport.co.il/products/adih5286,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:44:07
+2026-12-01,megasport,8570908147848,https://www.megasport.co.il/products/adji5267,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:44:07
+2026-12-01,megasport,8570909261960,https://www.megasport.co.il/products/adji8203,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:44:07
+2026-12-01,factory54,9277773480158,https://factory54.co.il/products/polo-ralph-lauren-short-sleeve-crewneck-sweater-light-blue-211971872-504,2026-10-27,submitted,spn2-0ee98c90084c68cfb16ec97d899f920d59d83ae4,2026-12-01T19:44:12
+2026-12-01,factory54,9277771088094,https://factory54.co.il/products/polo-ralph-lauren-classic-fit-linen-shirt-light-blue-211970730-515,2026-10-27,submitted,spn2-ff8995063bb27c8e420cc7da09e5272dd1a490e8,2026-12-01T19:44:12
+2026-12-01,factory54,9277775544542,https://factory54.co.il/products/polo-ralph-lauren-cotton-canvas-jacket-beige-211936442-003,2026-10-27,submitted,spn2-462c9db27d684660e9efbcf16a05de231462f481,2026-12-01T19:44:12
+2026-12-01,factory54,9283090579678,https://factory54.co.il/products/polo-ralph-lauren-polo-id-leather-compact-wallet-black-427p04992-002,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:45:02
+2026-12-01,factory54,9277775610078,https://factory54.co.il/products/polo-ralph-lauren-polo-id-leather-small-shoulder-bag-brown-428944017-002,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:45:02
+2026-12-01,factory54,9277777215710,https://factory54.co.il/products/polo-ralph-lauren-pleated-cotton-blend-relaxed-pant-white-211a96676-002,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:45:02
+2026-12-01,factory54,9277776756958,https://factory54.co.il/products/polo-ralph-lauren-cable-knit-cotton-cardigan-blue-211971881-501,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:45:06
+2026-12-01,factory54,9283081240798,https://factory54.co.il/products/ck-slides-black-ym0ym01393-0gj,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:45:06
+2026-12-01,factory54,9283064430814,https://factory54.co.il/products/ck-baby-rib-tank-black-lv047c201g-ub1,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:45:06
+2026-12-01,commeilfaut,8189533421656,https://comme-il-faut.com/products/white-aviva-shirt,2026-10-27,submitted,spn2-ddd1f9435f4ba822ee95bdff8094b32f0cbdcb49,2026-12-01T19:45:12
+2026-12-01,commeilfaut,8329382461528,https://comme-il-faut.com/products/נעליים-drake-ליים,2026-10-27,submitted,spn2-a3068460f8ec147a9da7a62983d04f1472611644,2026-12-01T19:45:13
+2026-12-01,commeilfaut,8339483918424,https://comme-il-faut.com/products/red-siki-skirt,2026-10-27,submitted,spn2-c721cc374022b16cb64a7dbdb3a4cd0753e1ff3a,2026-12-01T19:45:14
+2026-12-01,commeilfaut,8514737766488,https://comme-il-faut.com/products/קרדיגן-yuki,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:03
+2026-12-01,commeilfaut,8491906662488,https://comme-il-faut.com/products/חצאית-סריג-gaya-שחורה,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:03
+2026-12-01,commeilfaut,8662048309336,https://comme-il-faut.com/products/pepper-wool-pants,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:03
+2026-12-01,commeilfaut,8438627696728,https://comme-il-faut.com/products/מגפון-lola,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:07
+2026-12-01,commeilfaut,8435670057048,https://comme-il-faut.com/products/תכשיט-שי-לחובר-500542,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:07
+2026-12-01,commeilfaut,8345907069016,https://comme-il-faut.com/products/חגורה-karla-אפורה,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:08
+2026-12-01,gertrud,7729776623798,https://gertrudshop.com/products/copy-of-גקט-בקרדי-1,2026-10-27,submitted,spn2-b06744f2d6adb973ebb64e4773e7c6971cc2d86f,2026-12-01T19:46:12
+2026-12-01,gertrud,8083217580214,https://gertrudshop.com/products/וסט-דנוטה-copy-1,2026-10-27,submitted,spn2-d52d3eeca425f195756587d2c3f66160caa4730f,2026-12-01T19:46:12
+2026-12-01,gertrud,7880257405110,https://gertrudshop.com/products/copy-of-מעיל-בורבון-nyl,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:12
+2026-12-01,gertrud,8085490925750,https://gertrudshop.com/products/חולצת-טיילור-a-copy,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:17
+2026-12-01,gertrud,8085495152822,https://gertrudshop.com/products/חולצת-טיילור-a-copy-2,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:21
+2026-12-01,gertrud,8095873761462,https://gertrudshop.com/products/מכנסי-וגנר,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:46:25
+2026-12-01,netaefrati,9034441982167,https://netaefrati.com/products/kori-top-camel,2026-10-27,submitted,spn2-bdfcce4f7f30741a633dca34a824eb494ca8b56b,2026-12-01T19:46:30
+2026-12-01,netaefrati,9034453287127,https://netaefrati.com/products/jagger-skirt-green,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:47:02
+2026-12-01,netaefrati,9034445127895,https://netaefrati.com/products/adriana-top-black,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:47:03
+2026-12-01,netaefrati,9034444079319,https://netaefrati.com/products/stefany-dress-khaki,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:47:03
+2026-12-01,netaefrati,9034465444055,https://netaefrati.com/products/adriana-top-blue,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:47:07
+2026-12-01,netaefrati,9034459709655,https://netaefrati.com/products/monica-dress-bronze,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:47:07
+2026-12-01,netaefrati,9034474291415,https://netaefrati.com/products/taylor-crop-top-black,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:47:07
+2026-12-01,ronenchen,15087033778221,https://ronenchen.co.il/products/שמלת-טבע,2026-10-27,submitted,spn2-33842d56620c73047d5096a21048049f282d7c47,2026-12-01T19:47:12
+2026-12-01,ronenchen,8172783337517,https://ronenchen.co.il/products/שמלת-אוליביה,2026-10-27,submitted,spn2-68834bc7ff41f66e624c1a7aae65eb8106ed0c54,2026-12-01T19:47:12
+2026-12-01,ronenchen,8172778848301,https://ronenchen.co.il/products/חולצת-אריאל,2026-10-27,submitted,spn2-6b531124ede61cf2e525577787598c147c51a4f5,2026-12-01T19:47:12
+2026-12-01,ronenchen,8172779536429,https://ronenchen.co.il/products/חולצת-לב,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:01
+2026-12-01,ronenchen,8172784189485,https://ronenchen.co.il/products/חולצת-קיילי,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:01
+2026-12-01,ronenchen,8172797427757,https://ronenchen.co.il/products/linger,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:01
+2026-12-01,ronenchen,8172798345261,https://ronenchen.co.il/products/connie-slides,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:05
+2026-12-01,ronenchen,8172798148653,https://ronenchen.co.il/products/גופיית-גילת,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:05
+2026-12-01,ronenchen,8172802736173,https://ronenchen.co.il/products/מכנסי-ליזי,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:05
+2026-12-01,gadgetline,10276869996838,https://www.gadgetline.co.il/products/human-evolution-statue,2026-10-27,submitted,spn2-144e4e92c63f56931007e8fec38f68ea12b41160,2026-12-01T19:48:10
+2026-12-01,gadgetline,10276914757926,https://www.gadgetline.co.il/products/usb-to-power-adapter,2026-10-27,submitted,spn2-27786d6619d3b3c46168114befffc1106f951fa7,2026-12-01T19:48:11
+2026-12-01,gadgetline,10276831658278,https://www.gadgetline.co.il/products/flying-disco-ball,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:11
+2026-12-01,gadgetline,10276802461990,https://www.gadgetline.co.il/products/occupational-therapy-fidget-cube-two-models,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:15
+2026-12-01,gadgetline,10276804002086,https://www.gadgetline.co.il/products/grill-daddy-miracle-brush-for-cleaning-grill-bbq,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:19
+2026-12-01,gadgetline,10276822974758,https://www.gadgetline.co.il/products/domino-set,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:48:23
+2026-12-01,homecenter,10002756436215,https://www.homecenter.co.il/products/1781006837845,2026-10-27,submitted,spn2-d4a4d5cdd0a51eb10b4b40a99d1c02a378ebe27a,2026-12-01T19:48:28
+2026-12-01,homecenter,10010761068791,https://www.homecenter.co.il/products/1779264681502,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:49:01
+2026-12-01,homecenter,10018558705911,https://www.homecenter.co.il/products/1755171510187,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:49:01
+2026-12-01,homecenter,10014478827767,https://www.homecenter.co.il/products/1692532710228,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:49:01
+2026-12-01,homecenter,10018558345463,https://www.homecenter.co.il/products/1751888985775,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:49:05
+2026-12-01,homecenter,10014478926071,https://www.homecenter.co.il/products/1692533961559,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:49:05
+2026-12-01,homecenter,10018558804215,https://www.homecenter.co.il/products/1759239409577,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:49:05
+2026-12-01,foxhome,8335056830614,https://www.foxhome.co.il/products/292689900,2026-10-27,submitted,spn2-15788b178e71621d6dd9d50528e28dafef0ef12f,2026-12-01T19:49:10
+2026-12-01,foxhome,8335057551510,https://www.foxhome.co.il/products/0293579998,2026-10-27,submitted,spn2-02e5597b32244054120159c79b87b0e3b11710a5,2026-12-01T19:49:10
+2026-12-01,foxhome,8335121121430,https://www.foxhome.co.il/products/13799008,2026-10-27,submitted,spn2-a94c44180ba6fd247f610f89812b9840a19c42eb,2026-12-01T19:49:10
+2026-12-01,foxhome,8335121645718,https://www.foxhome.co.il/products/13824009,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:50:03
+2026-12-01,foxhome,8335122170006,https://www.foxhome.co.il/products/13858002,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:50:03
+2026-12-01,foxhome,8335105786006,https://www.foxhome.co.il/products/309193899,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:50:04
+2026-12-01,foxhome,8343328194710,https://www.foxhome.co.il/products/0317222300,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:50:07
+2026-12-01,foxhome,8343327801494,https://www.foxhome.co.il/products/0317220163,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:50:07
+2026-12-01,foxhome,8349230301334,https://www.foxhome.co.il/products/1385800,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:50:07
+2026-12-01,betili,502629,https://www.betili-shop.com/502629.html,2026-10-27,submitted,spn2-c12df5790a2ff8605b084c018666ceaca8fbe98c,2026-12-01T19:50:13
+2026-12-01,betili,501189,https://www.betili-shop.com/501189.html,2026-10-27,submitted,spn2-f9a04fd2de633d6a76fac016981554e3e023f9af,2026-12-01T19:50:13
+2026-12-01,betili,500136,https://www.betili-shop.com/500136.html,2026-10-27,submitted,spn2-d662423f9bcde2aeb79c42c9ca3e29f9ee0b8b30,2026-12-01T19:50:13
+2026-12-01,betili,334031,https://www.betili-shop.com/334031.html,2026-10-27,submitted,spn2-93a1f274cb2bf3a29c1c8646736ae75543b9f8e8,2026-12-01T19:51:02
+2026-12-01,betili,111023,https://www.betili-shop.com/111023.html,2026-10-27,submitted,spn2-d332ddd9f802347959e9ae13eeb1943d94e46de4,2026-12-01T19:51:02
+2026-12-01,betili,334004,https://www.betili-shop.com/334004.html,2026-10-27,submitted,spn2-54d1a7cb5f8b4fab5cf4f25abd6e617393c7540a,2026-12-01T19:51:02
+2026-12-01,betili,507611,https://www.betili-shop.com/507611.html,2026-10-27,submitted,spn2-3afb45d031d4454a2ab74eaebddbcf56314154ff,2026-12-01T19:52:04
+2026-12-01,betili,507606,https://www.betili-shop.com/507606.html,2026-10-27,submitted,spn2-f12a8f5120d6deafe886d1e36de4bc0b2d58ab1b,2026-12-01T19:52:04
+2026-12-01,betili,502631,https://www.betili-shop.com/502631.html,2026-10-27,submitted,spn2-f103f005ef538ffb0f2d84f93d3e5a0f07dc95db,2026-12-01T19:52:04
+2026-12-01,betili,504782,https://www.betili-shop.com/504782.html,2026-10-27,submitted,spn2-5316965bf7c9cd2419cdc782b9780880cdfdb082,2026-12-01T19:53:02
+2026-12-01,ahava,8091504378042,https://www.ahava.co.il/products/אוצרות-ים-המלח,2026-10-27,submitted,spn2-25844d703da21bee68cfb0796ebfa99106ba56ab,2026-12-01T19:53:02
+2026-12-01,betili,508404,https://www.betili-shop.com/508404.html,2026-10-27,submitted,spn2-2e4f2eee32dda9ad48e688e353bd2d035296714e,2026-12-01T19:53:02
+2026-12-01,ahava,8104605515962,https://www.ahava.co.il/products/the-velvet-touch-duo,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:54:01
+2026-12-01,betili,508282,https://www.betili-shop.com/508282.html,2026-10-27,submitted,spn2-ea55a5e3773b811eadb2e948acacc8758d956266,2026-12-01T19:54:01
+2026-12-01,betili,600121,https://www.betili-shop.com/600121.html,2026-10-27,submitted,spn2-7327fcfa1e247de907bf627248dc4ba7a08fea62,2026-12-01T19:54:01
+2026-12-01,ahava,8091510112442,https://www.ahava.co.il/products/שגרת-הטיפוח-היומית,2026-10-27,submitted,spn2-aef0fd49bfd1e95ffe155788407958f4cf704a61,2026-12-01T19:54:05
+2026-12-01,ahava,8091508342970,https://www.ahava.co.il/products/מהפך-זוהר,2026-10-27,error:please try again in ~1 min. crawling this host is paused bec,,2026-12-01T19:55:03
+2026-12-01,betili,104258,https://www.betili-shop.com/104258.html,2026-11-04,submitted,spn2-164412bd4b7dfb3b83e78497766de66d13fa8902,2026-12-01T19:55:03
+2026-12-01,betili,600136,https://www.betili-shop.com/600136.html,2026-10-27,submitted,spn2-4ff20e2a734eb73f8c3665e1283d812de6113ec6,2026-12-01T19:55:07
+2026-12-01,salinka,958970,https://salinka.co.il/product/%d7%97%d7%9c%d7%99%d7%a4%d7%aa-%d7%a2%d7%a8%d7%91-%d7%a7%d7%95%d7%a4%d7%a8%d7%95-%d7%a9%d7%97%d7%95%d7%a8,2026-11-03,submitted,spn2-835385bb8d18b145740cc4e0291453edd5e8c8c8,2026-12-01T19:55:07
+2026-12-01,betili,104257,https://www.betili-shop.com/104257.html,2026-11-05,submitted,spn2-12efa9fa473876de6d34e5cf066d0614327378dd,2026-12-01T19:56:00
+2026-12-01,betili,108086,https://www.betili-shop.com/108086.html,2026-11-04,submitted,spn2-602959ec77182fa42b9e1a68627d7d859be58565,2026-12-01T19:56:00
+2026-12-01,betili,104254,https://www.betili-shop.com/104254.html,2026-11-05,submitted,spn2-0ca0a3977e42eba042841f982710e8b4e3dc8ac4,2026-12-01T19:56:00
+2026-12-01,betili,104259,https://www.betili-shop.com/104259.html,2026-11-05,submitted,spn2-7ec6794e85e145e8cb9a96b05d22e6e851cbdf69,2026-12-01T19:57:02
+2026-12-01,betili,111108,https://www.betili-shop.com/111108.html,2026-11-05,submitted,spn2-817b09020762c095ab54ad176fae309d23ab34ab,2026-12-01T19:57:02
+2026-12-01,nammal,37560,https://www.nammalonline.co.il/product/%d7%a9%d7%95%d7%9c%d7%97%d7%9f-%d7%a7%d7%a4%d7%94-%d7%90%d7%9c%d7%a4%d7%a0%d7%98-%d7%96%d7%9b%d7%95%d7%9b%d7%99%d7%aa-%d7%9e%d7%95%d7%a9%d7%97%d7%9e%d7%aa-%d7%90%d7%92%d7%95%d7%96-%d7%91%d7%94%d7%99/,2026-11-04,submitted,spn2-b28f7124825e88af09fba888d42a51234cad535c,2026-12-01T19:57:03
