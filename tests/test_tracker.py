@@ -207,6 +207,11 @@ class TodaysTargetsTest(unittest.TestCase):
         self.write("b", [self.row("3", self.url("b", 3), sale_since="2026-11-05")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["2", "3", "1"])
 
+    def test_a_run_before_the_days_collection_finds_pages_due(self):
+        # a night run starts before the day's collection, so the products were last seen the day before
+        self.write("a", [self.row("1", self.url("a", 1), last_seen="2026-11-23")])
+        self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["1"])
+
     def test_pages_already_handled_today_are_skipped_but_errors_stay_due(self):
         urls = {k: self.url("a", k) for k in ("submitted", "recent", "saved", "error:paused", "rate-limited")}
         self.write("a", [self.row(str(i), u) for i, u in enumerate(urls.values())])
@@ -591,6 +596,26 @@ class CaptureCheckTest(unittest.TestCase):
         lines = captures.table({"fox": {"saved": 3, "error:x": 1}, "betili": {"saved": 4}}, "store")
         self.assertEqual(lines[0], "| store | asked | saved | error:x |")
         self.assertEqual(lines[2:], ["| fox | 4 | 3 | 1 |", "| betili | 4 | 4 | 0 |"])
+
+
+class RunDayTest(unittest.TestCase):
+    """Which day's share an archive run works on."""
+
+    @staticmethod
+    def utc(text):
+        import datetime as dt
+        return dt.datetime.fromisoformat(text).replace(tzinfo=dt.timezone.utc)
+
+    def test_run_counts_for_the_israeli_day_it_starts_in(self):
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T12:01:00")), "2026-11-30")
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T17:25:00")), "2026-11-30")
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T21:29:00")), "2026-11-30")  # 23:29 in Israel
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T22:01:00")), "2026-12-01")  # 00:01 in Israel
+
+    def test_run_started_minutes_before_midnight_counts_for_the_new_day(self):
+        # the night run of 30 Nov 2026 started at 23:57 Israel time and worked five hours on 30 Nov
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T21:57:41")), "2026-12-01")
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T21:30:00")), "2026-12-01")
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from .common import ARCHIVE_LOG, CURRENT, USER_AGENT, append_csv, load_stores, read_csv, today
+from .common import ARCHIVE_LOG, CURRENT, USER_AGENT, append_csv, load_stores, read_csv
 
 def log_path(day: str):
     """Where this run appends its log. ARCHIVE_LOG_DIR (outside the repo) lets the workflow copy and
@@ -428,8 +428,23 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     return counts
 
 
+LATE_START_MIN = 30  # a run that starts this close to midnight works on the next day's share
+
+
+def run_day(now: dt.datetime | None = None) -> str:
+    """The day whose share this run works on, fixed when the run starts.
+
+    Normally today (Israel time, as in common.today). The night run is started by GitHub around
+    midnight Israel time, sometimes a few minutes before it; such a run would spend its five hours
+    on a day that is over and whose pages are mostly done, while the new day's share waits. So a
+    run that starts in the last LATE_START_MIN minutes of a day counts for the next day."""
+    il = dt.timezone(dt.timedelta(hours=int(os.environ.get("TZ_OFFSET_HOURS", "2"))))
+    now = (now or dt.datetime.now(il)).astimezone(il)
+    return (now + dt.timedelta(minutes=LATE_START_MIN)).date().isoformat()
+
+
 def main() -> int:
-    day = today()
+    day = run_day()
     targets = todays_targets(day)
     max_saves = int(os.environ.get("MAX_SAVES", "2500"))
     deadline = time.time() + 60 * float(os.environ.get("TIME_BUDGET_MIN", "330"))
