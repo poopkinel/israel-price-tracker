@@ -2,36 +2,36 @@
  {
   "id": "fox",
   "platform": "shopify",
-  "seen": 2778,
-  "on_sale": 2425,
-  "changes": 13,
+  "seen": 2820,
+  "on_sale": 2463,
+  "changes": 42,
   "status": "ok",
-  "seconds": 19
+  "seconds": 20
  },
  {
   "id": "megasport",
   "platform": "shopify",
-  "seen": 1615,
-  "on_sale": 1033,
-  "changes": 14,
+  "seen": 1624,
+  "on_sale": 896,
+  "changes": 153,
   "status": "ok",
   "seconds": 7
  },
  {
   "id": "factory54",
   "platform": "shopify",
-  "seen": 17366,
+  "seen": 17420,
   "on_sale": 794,
-  "changes": 10,
+  "changes": 53,
   "status": "ok",
-  "seconds": 70
+  "seconds": 71
  },
  {
   "id": "commeilfaut",
   "platform": "shopify",
   "seen": 639,
   "on_sale": 413,
-  "changes": 234,
+  "changes": 0,
   "status": "ok",
   "seconds": 4
  },
@@ -39,62 +39,62 @@
   "id": "gertrud",
   "platform": "shopify",
   "seen": 537,
-  "on_sale": 518,
-  "changes": 0,
+  "on_sale": 350,
+  "changes": 168,
   "status": "ok",
   "seconds": 3
  },
  {
   "id": "netaefrati",
   "platform": "shopify",
-  "seen": 384,
+  "seen": 374,
   "on_sale": 374,
   "changes": 0,
   "status": "ok",
-  "seconds": 2
+  "seconds": 3
  },
  {
   "id": "ronenchen",
   "platform": "shopify",
-  "seen": 818,
-  "on_sale": 608,
-  "changes": 2,
+  "seen": 824,
+  "on_sale": 437,
+  "changes": 184,
   "status": "ok",
   "seconds": 4
  },
  {
   "id": "salinka",
   "platform": "woocommerce",
-  "seen": 347,
-  "on_sale": 38,
-  "changes": 22,
+  "seen": 367,
+  "on_sale": 44,
+  "changes": 23,
   "status": "ok",
-  "seconds": 11
+  "seconds": 13
  },
  {
   "id": "princessa",
   "platform": "woocommerce",
-  "seen": 521,
+  "seen": 520,
   "on_sale": 140,
   "changes": 0,
   "status": "ok",
-  "seconds": 17
+  "seconds": 20
  },
  {
   "id": "idigital",
   "platform": "shopify",
-  "seen": 2125,
+  "seen": 2128,
   "on_sale": 0,
-  "changes": 33,
+  "changes": 239,
   "status": "ok",
-  "seconds": 9
+  "seconds": 10
  },
  {
   "id": "gadgetline",
   "platform": "shopify",
-  "seen": 3269,
+  "seen": 3271,
   "on_sale": 287,
-  "changes": 9,
+  "changes": 2,
   "status": "ok",
   "seconds": 14
  },
@@ -103,7 +103,7 @@
   "platform": "woocommerce",
   "status": "error",
   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.cwc.co.il/wp-json/wc/store/v1/products?per_page=100&page=1",
-  "seconds": 0
+  "seconds": 1
  },
  {
   "id": "payngo",
@@ -116,37 +116,37 @@
   "id": "homecenter",
   "platform": "shopify",
   "seen": 21494,
-  "on_sale": 7492,
-  "changes": 0,
+  "on_sale": 7494,
+  "changes": 2,
   "status": "ok",
   "seconds": 87
  },
  {
   "id": "foxhome",
   "platform": "shopify",
-  "seen": 1259,
-  "on_sale": 1248,
-  "changes": 0,
+  "seen": 1263,
+  "on_sale": 1252,
+  "changes": 4,
   "status": "ok",
   "seconds": 6
  },
  {
   "id": "shilav",
   "platform": "shopify",
-  "seen": 6231,
+  "seen": 6232,
   "on_sale": 0,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
   "seconds": 25
  },
  {
   "id": "nammal",
   "platform": "woocommerce",
-  "seen": 396,
-  "on_sale": 124,
-  "changes": 1,
+  "seen": 397,
+  "on_sale": 126,
+  "changes": 3,
   "status": "ok",
-  "seconds": 8
+  "seconds": 10
  },
  {
   "id": "cookbake",
@@ -158,36 +158,36 @@
  {
   "id": "betili",
   "platform": "magento",
-  "seen": 5666,
-  "on_sale": 4916,
-  "changes": 0,
+  "seen": 5647,
+  "on_sale": 72,
+  "changes": 4848,
   "status": "ok",
-  "seconds": 32
+  "seconds": 33
  },
  {
   "id": "ahava",
   "platform": "shopify",
   "seen": 180,
   "on_sale": 45,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
   "seconds": 1
  },
  {
   "id": "dealcosmetics",
   "platform": "shopify",
-  "seen": 5342,
-  "on_sale": 283,
-  "changes": 371,
+  "seen": 5352,
+  "on_sale": 1308,
+  "changes": 1686,
   "status": "ok",
-  "seconds": 22
+  "seconds": 23
  },
  {
   "id": "laline",
   "platform": "shopify",
-  "seen": 368,
+  "seen": 366,
   "on_sale": 0,
-  "changes": 368,
+  "changes": 3,
   "status": "ok",
   "seconds": 2
  },
@@ -198,7 +198,7 @@
   "on_sale": 0,
   "changes": 0,
   "status": "ok",
-  "seconds": 4
+  "seconds": 5
  },
  {
   "id": "drugstore",
