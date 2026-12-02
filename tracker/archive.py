@@ -1,7 +1,8 @@
 """Ask the Wayback Machine to save discounted product pages, so each one is archived every 3 days.
 
 Today's share = products currently on sale whose URL falls in today's bucket (hash(url) % 3).
-Products discounted for the longest time go first. Several runs per day continue where the
+Products discounted for the longest time go first. A product whose discount just ended is saved
+once more, at full price, before them (see todays_targets). Several runs per day continue where the
 previous one stopped (URLs already logged today are skipped).
 
 When the Wayback Machine answers that crawling one store's site is paused, that store's pages are
@@ -34,7 +35,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from .common import ARCHIVE_LOG, CURRENT, USER_AGENT, append_csv, load_stores, read_csv
+from .common import ARCHIVE_LOG, CURRENT, HISTORY, USER_AGENT, append_csv, load_stores, read_csv
 
 def log_path(day: str):
     """Where this run appends its log. ARCHIVE_LOG_DIR (outside the repo) lets the workflow copy and
@@ -78,22 +79,61 @@ def bucket(url: str) -> int:
     return int(hashlib.md5(url.encode()).hexdigest(), 16) % 3
 
 
+ENDED_DAYS = 3  # a discount that ended is due once more: on its bucket's day among the ENDED_DAYS days from its end
+
+
+def _sale(row: dict) -> bool:
+    """The rule of collect.is_on_sale, applied to a history row."""
+    try:
+        return float(row["compare_at"]) > float(row["price"]) * 1.01
+    except (KeyError, ValueError):
+        return False
+
+
+def ended_discounts(store_id: str, day: str) -> dict[str, str]:
+    """Products of one store whose last discount ended in the ENDED_DAYS days up to `day`: id -> end date.
+
+    The end date is the date of the first history row after the product's last on-sale row."""
+    first = (dt.date.fromisoformat(day) - dt.timedelta(days=ENDED_DAYS - 1)).isoformat()
+    last_sale, ended = {}, {}
+    for r in read_csv(HISTORY / f"{store_id}.csv"):
+        pid = r["product_id"]
+        if _sale(r):
+            last_sale[pid] = r["date"]
+            ended.pop(pid, None)
+        elif pid in last_sale and pid not in ended:
+            ended[pid] = r["date"]
+    return {pid: d for pid, d in ended.items() if first <= d <= day}
+
+
 def todays_targets(day: str) -> list[dict]:
+    """Pages due today: on-sale products in today's bucket, and products whose discount just ended.
+
+    A product whose discount ended is due once, without a discount, on its bucket's day within
+    ENDED_DAYS days of the end: a copy of the page at full price is the evidence that the "before"
+    price was charged. Such rows have an empty sale_since and go first, since they cannot be made up
+    later; then the on-sale pages, longest discounts first."""
     b = dt.date.fromisoformat(day).toordinal() % 3
     done = {r["url"] for r in read_csv(ARCHIVE_LOG / f"{day}.csv") if r["result"] in ("submitted", "saved", "recent")}
-    out = []
+    out, ended_out = [], []
     for s in load_stores():
+        ended = ended_discounts(s["id"], day)
         for r in read_csv(CURRENT / f"{s['id']}.csv"):
-            if r["on_sale"] != "1" or not r["url"] or r["url"] in done:
+            if not r["url"] or r["url"] in done:
                 continue
-            # only products seen on sale in the last 2 days (skip ones that disappeared)
+            # only products seen in the last 2 days (skip ones that disappeared)
             if (dt.date.fromisoformat(day) - dt.date.fromisoformat(r["last_seen"])).days > 1:
                 continue
             if bucket(r["url"]) != b:
                 continue
-            out.append({"store": s["id"], "product_id": r["product_id"], "url": r["url"], "sale_since": r["sale_since"]})
+            t = {"store": s["id"], "product_id": r["product_id"], "url": r["url"], "sale_since": r["sale_since"]}
+            if r["on_sale"] == "1":
+                out.append(t)
+            elif r["product_id"] in ended:
+                ended_out.append((ended[r["product_id"]], dict(t, sale_since="")))
     out.sort(key=lambda r: r["sale_since"] or "9999")
-    return out
+    ended_out.sort(key=lambda e: e[0])
+    return [t for _, t in ended_out] + out
 
 
 HOST_PAUSED = "host is paused"  # in the Wayback Machine's reply "crawling this host is paused because ..."

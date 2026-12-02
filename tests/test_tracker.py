@@ -158,6 +158,7 @@ class TodaysTargetsTest(unittest.TestCase):
         self.current, self.log = self.tmp / "current", self.tmp / "archive"
         mock.patch.object(archive, "CURRENT", self.current).start()
         mock.patch.object(archive, "ARCHIVE_LOG", self.log).start()
+        mock.patch.object(archive, "HISTORY", self.tmp / "history").start()
         mock.patch.object(archive, "load_stores", lambda: [{"id": "a"}, {"id": "b"}]).start()
         self.addCleanup(mock.patch.stopall)
         import datetime as dt
@@ -211,6 +212,39 @@ class TodaysTargetsTest(unittest.TestCase):
         # a night run starts before the day's collection, so the products were last seen the day before
         self.write("a", [self.row("1", self.url("a", 1), last_seen="2026-11-23")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["1"])
+
+    def history(self, store, rows):
+        common.write_csv(self.tmp / "history" / f"{store}.csv",
+                         [{"date": d, "product_id": pid, "price": p, "compare_at": c} for d, pid, p, c in rows],
+                         common.HISTORY_FIELDS)
+
+    def test_a_discount_that_just_ended_is_due_once_at_full_price_and_goes_first(self):
+        ended, old_end, never, on_sale = (self.url("a", n) for n in (1, 2, 3, 4))
+        self.write("a", [self.row("1", ended, on_sale="0"), self.row("2", old_end, on_sale="0"),
+                         self.row("3", never, on_sale="0"), self.row("4", on_sale)])
+        self.history("a", [("2026-10-27", "1", "80.00", "100.00"), ("2026-11-23", "1", "100.00", "100.00"),
+                           ("2026-11-24", "1", "101.00", ""),  # a later change at full price does not move the end
+                           ("2026-10-27", "2", "80.00", "100.00"), ("2026-11-21", "2", "100.00", ""),  # 4 days ago
+                           ("2026-10-27", "3", "100.00", ""), ("2026-11-24", "3", "90.00", ""),  # never on sale
+                           ("2026-10-27", "4", "80.00", "100.00")])
+        out = archive.todays_targets(self.DAY)
+        self.assertEqual(out, [{"store": "a", "product_id": "1", "url": ended, "sale_since": ""},
+                               {"store": "a", "product_id": "4", "url": on_sale, "sale_since": "2026-11-01"}])
+
+    def test_an_ended_discount_is_due_on_exactly_one_of_the_three_days_after_it(self):
+        urls = {str(i): f"https://a.co.il/p/{i}" for i in range(60)}
+        self.history("a", [("2026-10-27", pid, "80.00", "100.00") for pid in urls]
+                          + [("2026-11-24", pid, "100.00", "100.00") for pid in urls])
+        seen = []
+        for day in ("2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28"):
+            self.write("a", [self.row(pid, u, on_sale="0", last_seen=day) for pid, u in urls.items()])
+            seen += [t["url"] for t in archive.todays_targets(day)]
+        self.assertEqual(sorted(seen), sorted(urls.values()))
+
+    def test_a_discount_that_came_back_is_not_an_ended_one(self):
+        self.history("a", [("2026-10-27", "1", "80.00", "100.00"), ("2026-11-23", "1", "100.00", ""),
+                           ("2026-11-24", "1", "80.00", "100.00")])
+        self.assertEqual(archive.ended_discounts("a", self.DAY), {})
 
     def test_pages_already_handled_today_are_skipped_but_errors_stay_due(self):
         urls = {k: self.url("a", k) for k in ("submitted", "recent", "saved", "error:paused", "rate-limited")}
