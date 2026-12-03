@@ -16,7 +16,8 @@ before: three pages a minute is what the stores' sites refuse, and a new run sta
 
 Environment:
   IA_ACCESS_KEY / IA_SECRET_KEY  archive.org S3 keys (optional; higher limits when set)
-  MAX_SAVES                      max submissions this run (default 2500)
+  MAX_SAVES                      max pages sent this run (default 2500); pages passed over because
+                                 their site is paused do not count
   TIME_BUDGET_MIN                stop after this many minutes (default 330)
 """
 from __future__ import annotations
@@ -285,8 +286,12 @@ class Saver:
         return "pending"
 
 
-def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, workers: int, hosts: HostPauses | None = None) -> dict[str, int]:
+def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, workers: int, hosts: HostPauses | None = None, limit: int | None = None) -> dict[str, int]:
     """Submit the pages in order and log every answer; returns how many of each result.
+
+    limit is the most requests this run may send (MAX_SAVES). It counts pages actually sent, so
+    the pages of a paused site, which are passed over, do not use it up: when thousands of pages
+    at the head of the order belong to paused sites, the run still reaches the pages after them.
 
     Each worker takes the first page in the order whose site is not paused. So a paused site's
     pages are passed over, and once the pause is over they are next again (first a single page,
@@ -307,10 +312,17 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     fails = [0]  # consecutive failures; a long streak means the archive stopped accepting us
     pending = list(batch)
     trying: set[str] = set()  # sites on trial that have their one page out right now
+    sent = [0]  # pages taken for sending, against limit
+
+    def spent() -> bool:
+        return limit is not None and sent[0] >= limit
 
     def take():
-        """The next page to submit, or None when every page left belongs to a paused site."""
+        """The next page to submit, or None when every page left belongs to a paused site
+        (or the run has sent as many as it may)."""
         with lock:
+            if spent():
+                return None
             for i, t in enumerate(pending):
                 if hosts.paused(t["url"]):
                     continue
@@ -319,6 +331,7 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                     if host in trying:
                         continue
                     trying.add(host)
+                sent[0] += 1
                 return pending.pop(i)
         return None
 
@@ -408,7 +421,7 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                 continue
             with lock:
                 left = [p["url"] for p in pending]
-            if not left:
+            if not left or spent():
                 return
             wait = hosts.seconds_left(left)
             if time.time() + wait > deadline:
@@ -419,7 +432,9 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for f in [ex.submit(worker) for _ in range(workers)]:
             f.result()
-    if pending and not saver.stop.is_set():
+    if pending and spent():
+        print(f"sent the {limit} pages this run may send; {len(pending)} more stay due", flush=True)
+    elif pending and not saver.stop.is_set():
         print(f"{len(pending)} pages of paused sites were not submitted; they stay due", flush=True)
     if outcomes:
         print("what became of the accepted requests we asked about (the rest were not asked before the run ended):", flush=True)
@@ -451,7 +466,7 @@ def main() -> int:
     saver = Saver()
     workers = 6 if saver.authed else 3
     print(f"{day}: {len(targets)} pages due today; submitting up to {max_saves} ({'authenticated' if saver.authed else 'anonymous'}, {workers} workers)", flush=True)
-    counts = submit_all(targets[:max_saves], saver, log_path(day), day, deadline, workers)
+    counts = submit_all(targets, saver, log_path(day), day, deadline, workers, limit=max_saves)
     print("done:", counts, f"remaining today: {len(targets) - sum(v for k, v in counts.items() if k in ('submitted', 'saved', 'recent'))}")
     return 0
 

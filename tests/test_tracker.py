@@ -392,6 +392,24 @@ class PausedHostTest(unittest.TestCase):
         self.assertGreaterEqual(len(asked_a), 4)  # tried again about every 15 minutes over 100 minutes
         self.assertLessEqual(len(asked_a), 9)  # one page each time, not the whole store
 
+    def test_the_runs_limit_counts_pages_sent_not_pages_of_a_paused_site(self):
+        # 40 pages of a paused site head the order; a limit of 4 must still reach store b behind them
+        saver = FakeSaver(lambda url, n: (PAUSED, "") if "a.co.il" in url else ("submitted", "j"))
+        with mock.patch.object(archive.time, "sleep"):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", archive.time.time() + 60, workers=1, limit=4)
+        self.assertEqual(counts, {"error": 1, "submitted": 3})
+        self.assertEqual([r["store"] for r in common.read_csv(self.log)], ["a", "b", "b", "b"])
+        self.assertEqual(len(saver.asked), 4)  # never more requests than the limit
+
+    def test_main_does_not_cut_the_days_pages_before_the_run_knows_which_sites_are_paused(self):
+        targets = [{"store": "a", "product_id": str(i), "url": f"https://a.co.il/p{i}", "sale_since": "2025-12-01"} for i in range(10)]
+        with mock.patch.object(archive, "todays_targets", return_value=targets), \
+                mock.patch.object(archive, "submit_all", return_value={}) as sub, \
+                mock.patch.dict(archive.os.environ, {"MAX_SAVES": "3"}):
+            archive.main()
+        self.assertEqual(len(sub.call_args.args[0]), 10)
+        self.assertEqual(sub.call_args.kwargs["limit"], 3)
+
     def test_run_still_stops_when_every_answer_is_an_error(self):
         saver = FakeSaver(lambda url, n: ("error:http-502", ""))
         counts = self.run_batch(saver)
