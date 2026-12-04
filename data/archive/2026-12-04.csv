@@ -905,3 +905,8 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-04,gadgetline,10278508724518,https://www.gadgetline.co.il/products/holiday-gift-glass-jar-for-honey,2026-10-27,submitted,spn2-c445782d69e2ed450c6945dd4897bb5056fcba25,2026-12-04T08:27:03
 2026-12-04,gadgetline,10278491783462,https://www.gadgetline.co.il/products/childrens-colorful-binoculars-3x30-bresser-junior,2026-10-27,submitted,spn2-a6aace5adb35d0384812a13f5120408a2ac18645,2026-12-04T08:27:03
 2026-12-04,gadgetline,10278408225062,https://www.gadgetline.co.il/products/daisy-maxi-toddler-game,2026-10-27,submitted,spn2-e1b9982251fe356f50d294bbc364bd569a5b58de,2026-12-04T08:27:03
+2026-12-04,gadgetline,10278646448422,https://www.gadgetline.co.il/products/pair-of-dumbbells-for-arms-or-hands-2-kg,2026-10-27,error:ConnectTimeout,,2026-12-04T17:54:44
+2026-12-04,gadgetline,10278250152230,https://www.gadgetline.co.il/products/flexible-strong-and-high-quality-tripod-for-camera-and-smartphone,2026-10-27,error:ConnectTimeout,,2026-12-04T17:54:48
+2026-12-04,gadgetline,10278595756326,https://www.gadgetline.co.il/products/headphones-with-built-microphone,2026-10-27,error:ConnectTimeout,,2026-12-04T17:55:56
+2026-12-04,gadgetline,10278674006310,https://www.gadgetline.co.il/products/gift-box-whisky-glass-ice-stones-avenir-ice,2026-10-27,error:ConnectTimeout,,2026-12-04T17:56:30
+2026-12-04,gadgetline,10278098207014,https://www.gadgetline.co.il/products/pair-of-walkie-talkies-up-to-8-km-adventure-ds880-discovery,2026-10-27,error:ConnectTimeout,,2026-12-04T17:57:04
