@@ -177,6 +177,7 @@ class Saver:
         self._status_at = 0.0
         self._available = 0
         self._told: set[str] = set()
+        self.why: dict[str, str] = {}  # job number -> why its capture failed, for the job log only
 
     @property
     def authed(self) -> bool:
@@ -279,10 +280,16 @@ class Saver:
             return "pending"
         status = str(j.get("status") or "").lower() if isinstance(j, dict) else ""
         if status == "success":
-            return "saved" if str(j.get("http_status") or "200")[:1] in "23" else "failed"
+            if str(j.get("http_status") or "200")[:1] in "23":
+                return "saved"
+            self.why[job_id] = f"the store answered {j.get('http_status')}"  # that answer was saved, not the page
+            return "failed"
         if status == "error":
             why = f"{j.get('status_ext') or ''} {j.get('message') or ''}".lower()
-            return "paused" if HOST_PAUSED in why else "failed"
+            if HOST_PAUSED in why:
+                return "paused"
+            self.why[job_id] = str(j.get("status_ext") or j.get("exception") or j.get("message") or "no reason given")[:80]
+            return "failed"
         return "pending"
 
 
@@ -307,6 +314,7 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     ask = getattr(saver, "outcome", None) if saver.authed else None
     watch: list[list] = []  # [when to ask, times asked, page, is this its site's trial page]
     outcomes: dict[str, dict[str, int]] = {}  # store -> outcome -> how many, for the job log
+    reasons: dict[str, dict[str, int]] = {}  # store -> why a capture failed -> how many, for the job log
     lock = threading.Lock()  # guards the log, the counters and the list of pages left
     counts: dict[str, int] = {}
     fails = [0]  # consecutive failures; a long streak means the archive stopped accepting us
@@ -365,6 +373,10 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                         print(f"{urlparse(t['url']).netloc}: a capture failed because crawling is paused; its pages wait {wait / 60:.0f} minutes", flush=True)
                 elif res == "saved":
                     hosts.saved(t["url"])
+                elif res == "failed":
+                    why = getattr(saver, "why", {}).pop(t["job_id"], "") or "no reason given"
+                    reasons.setdefault(t["store"], {}).setdefault(why, 0)
+                    reasons[t["store"]][why] += 1
                 if trial:
                     trying.discard(urlparse(t["url"]).netloc)
 
@@ -440,6 +452,10 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
         print("what became of the accepted requests we asked about (the rest were not asked before the run ended):", flush=True)
         for store, by in outcomes.items():
             print(f"  {store}: " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())), flush=True)
+    if reasons:
+        print("why captures failed (other than a paused site):", flush=True)
+        for store, by in reasons.items():
+            print(f"  {store}: " + ", ".join(f"{k} {v}" for k, v in sorted(by.items(), key=lambda kv: -kv[1])), flush=True)
     return counts
 
 

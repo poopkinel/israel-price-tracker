@@ -1,4 +1,6 @@
 """Offline tests with fake store responses. Run: python -m unittest discover tests"""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -512,6 +514,29 @@ class LateFailureTest(unittest.TestCase):
             self.assertEqual(get.call_args[0][0], "https://web.archive.org/save/status/spn2-1")
         with mock.patch.object(s.s, "get", side_effect=archive.requests.ConnectionError()):
             self.assertEqual(s.outcome("spn2-1"), "pending")
+
+    def test_job_log_says_why_captures_failed(self):
+        with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
+            s = archive.Saver()
+        for job, answer, why in (("j1", {"status": "success", "http_status": 404}, "the store answered 404"),
+                                 ("j2", {"status": "error", "status_ext": "error:not-found", "message": "x"}, "error:not-found"),
+                                 ("j3", {"status": "error"}, "no reason given")):
+            with mock.patch.object(s.s, "get", return_value=FakeResp(answer)):
+                self.assertEqual(s.outcome(job), "failed")
+            self.assertEqual(s.why[job], why)
+        paused = {"status": "error", "status_ext": "crawling this host is paused because they are overloaded"}
+        with mock.patch.object(s.s, "get", return_value=FakeResp(paused)):
+            self.assertEqual(s.outcome("j4"), "paused")
+        self.assertNotIn("j4", s.why)  # a paused site is counted on its own
+
+        saver = self.saver(lambda url, n: "failed")  # 40 pages of store a, then 5 of store b
+        saver.why = {"job:" + t["url"]: "the store answered 404" for t in self.batch[:30]}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.run_with_clock(saver)
+        self.assertIn("why captures failed (other than a paused site):\n  a: the store answered 404 30, no reason given 10\n", out.getvalue())
+        self.assertEqual(saver.why, {})
+        self.assertEqual({r["result"] for r in common.read_csv(self.log)}, {"submitted"})  # the data log is unchanged
 
 
 class SnapshotCheckTest(unittest.TestCase):
