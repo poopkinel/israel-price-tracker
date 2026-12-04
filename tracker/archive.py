@@ -10,7 +10,8 @@ their place in the order again (see HostPauses and submit_all).
 
 The archive can also accept a request and only then find the site paused: the request gets a job
 number, and the capture fails a moment later. So the run asks about each accepted request about a
-minute afterwards (Saver.outcome) and treats such a late failure as the same pause. A site that was
+minute afterwards (Saver.outcome) and treats such a late failure as the same pause; likewise when
+the capture failed because the store's site refused the archive's crawler (403). A site that was
 paused gets one page at a time for the rest of the run, each waiting for the outcome of the one
 before: three pages a minute is what the stores' sites refuse, and a new run starts afresh.
 
@@ -27,6 +28,7 @@ import hashlib
 import os
 import shutil
 from pathlib import Path
+import re
 import sys
 import threading
 import time
@@ -97,6 +99,7 @@ def todays_targets(day: str) -> list[dict]:
     return out
 
 
+HOST_BLOCKS = "blocks access"  # in the reply "the target server blocks access to <page>. (http status=403)"
 HOST_PAUSED = "host is paused"  # in the Wayback Machine's reply "crawling this host is paused because ..."
 HOST_PAUSE_MIN = 15  # the first pause; each further one in a row is twice as long, up to HOST_PAUSE_MAX_MIN
 HOST_PAUSE_MAX_MIN = 60
@@ -273,7 +276,8 @@ class Saver:
 
     def outcome(self, job_id: str) -> str:
         """What became of an accepted request: 'saved', 'paused' (the store's site was paused after
-        all, so nothing was saved), 'failed' (any other reason) or 'pending' (not known yet)."""
+        all, so nothing was saved), 'blocked' (the store's site refused the archive's crawler),
+        'failed' (any other reason) or 'pending' (not known yet)."""
         try:
             j = self.s.get(f"{SAVE}/status/{job_id}", timeout=30).json()
         except (requests.RequestException, ValueError):
@@ -288,7 +292,10 @@ class Saver:
             why = f"{j.get('status_ext') or ''} {j.get('message') or ''}".lower()
             if HOST_PAUSED in why:
                 return "paused"
-            self.why[job_id] = str(j.get("status_ext") or j.get("exception") or j.get("message") or "no reason given")[:80]
+            if HOST_BLOCKS in why:
+                return "blocked"
+            said = f"{j.get('status_ext') or j.get('exception') or ''} {j.get('message') or ''}".strip()
+            self.why[job_id] = re.sub(r"https?://\S+", "the page", said)[:100] or "no reason given"  # one reason, whatever the page
             return "failed"
         return "pending"
 
@@ -366,11 +373,13 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                     continue
                 by = outcomes.setdefault(t["store"], {})
                 by[res] = by.get(res, 0) + 1
-                if res == "paused":
+                if res in ("paused", "blocked"):
+                    # either way the store's site is turning the archive away: stop sending its pages for a while
                     new = not hosts.paused(t["url"])
                     wait = hosts.pause(t["url"])
                     if new:
-                        print(f"{urlparse(t['url']).netloc}: a capture failed because crawling is paused; its pages wait {wait / 60:.0f} minutes", flush=True)
+                        said = "crawling is paused" if res == "paused" else "the site refused the archive's crawler"
+                        print(f"{urlparse(t['url']).netloc}: a capture failed because {said}; its pages wait {wait / 60:.0f} minutes", flush=True)
                 elif res == "saved":
                     hosts.saved(t["url"])
                 elif res == "failed":

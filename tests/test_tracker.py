@@ -515,11 +515,32 @@ class LateFailureTest(unittest.TestCase):
         with mock.patch.object(s.s, "get", side_effect=archive.requests.ConnectionError()):
             self.assertEqual(s.outcome("spn2-1"), "pending")
 
+    def test_site_that_refuses_the_archives_crawler_is_set_aside_like_a_paused_one(self):
+        with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
+            s = archive.Saver()
+        refused = {"status": "error", "status_ext": "error:no-request",
+                   "message": "The target server blocks access to https://a.co.il/p1. (HTTP status=403)"}
+        with mock.patch.object(s.s, "get", return_value=FakeResp(refused)):
+            self.assertEqual(s.outcome("spn2-1"), "blocked")
+
+        self.more_of_b()
+        saver = self.saver(lambda url, n: "blocked" if "a.co.il" in url else "saved")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            counts = self.run_with_clock(saver, minutes=110)
+        asked_a = [u for u in saver.asked if "a.co.il" in u]
+        self.assertEqual(sum("b.co.il" in u for u in saver.asked), 305)  # the other store is not held up
+        self.assertLessEqual(len(asked_a), 12)  # a few before the first answer, then one per wait; not all 40
+        self.assertGreaterEqual(len(asked_a), 5)
+        self.assertEqual(counts, {"submitted": 305 + len(asked_a)})  # the data log is left as it was
+        self.assertIn("a.co.il: a capture failed because the site refused the archive's crawler; its pages wait 15 minutes", out.getvalue())
+        self.assertRegex(out.getvalue(), r"\n  a: blocked \d+\n")  # counted by its own name in the job log
+
     def test_job_log_says_why_captures_failed(self):
         with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
             s = archive.Saver()
         for job, answer, why in (("j1", {"status": "success", "http_status": 404}, "the store answered 404"),
-                                 ("j2", {"status": "error", "status_ext": "error:not-found", "message": "x"}, "error:not-found"),
+                                 ("j2", {"status": "error", "status_ext": "error:not-found", "message": "Nothing at https://a.co.il/p1 now"}, "error:not-found Nothing at the page now"),
                                  ("j3", {"status": "error"}, "no reason given")):
             with mock.patch.object(s.s, "get", return_value=FakeResp(answer)):
                 self.assertEqual(s.outcome(job), "failed")
