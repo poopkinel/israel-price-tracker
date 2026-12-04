@@ -4,7 +4,7 @@
   "platform": "shopify",
   "seen": 2885,
   "on_sale": 2529,
-  "changes": 24,
+  "changes": 0,
   "status": "ok",
   "seconds": 19
  },
@@ -13,7 +13,7 @@
   "platform": "shopify",
   "seen": 1687,
   "on_sale": 805,
-  "changes": 33,
+  "changes": 0,
   "status": "ok",
   "seconds": 7
  },
@@ -24,7 +24,7 @@
   "on_sale": 795,
   "changes": 0,
   "status": "ok",
-  "seconds": 81
+  "seconds": 71
  },
  {
   "id": "commeilfaut",
@@ -40,7 +40,7 @@
   "platform": "shopify",
   "seen": 518,
   "on_sale": 500,
-  "changes": 37,
+  "changes": 0,
   "status": "ok",
   "seconds": 3
  },
@@ -51,14 +51,14 @@
   "on_sale": 156,
   "changes": 0,
   "status": "ok",
-  "seconds": 5
+  "seconds": 3
  },
  {
   "id": "ronenchen",
   "platform": "shopify",
   "seen": 830,
   "on_sale": 470,
-  "changes": 6,
+  "changes": 0,
   "status": "ok",
   "seconds": 5
  },
@@ -67,9 +67,9 @@
   "platform": "woocommerce",
   "seen": 323,
   "on_sale": 49,
-  "changes": 3,
+  "changes": 0,
   "status": "ok",
-  "seconds": 12
+  "seconds": 13
  },
  {
   "id": "princessa",
@@ -78,16 +78,16 @@
   "on_sale": 140,
   "changes": 0,
   "status": "ok",
-  "seconds": 14
+  "seconds": 16
  },
  {
   "id": "idigital",
   "platform": "shopify",
   "seen": 2143,
   "on_sale": 0,
-  "changes": 191,
+  "changes": 0,
   "status": "ok",
-  "seconds": 9
+  "seconds": 10
  },
  {
   "id": "gadgetline",
@@ -103,7 +103,7 @@
   "platform": "woocommerce",
   "status": "error",
   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.cwc.co.il/wp-json/wc/store/v1/products?per_page=100&page=1",
-  "seconds": 1
+  "seconds": 0
  },
  {
   "id": "payngo",
@@ -115,18 +115,18 @@
  {
   "id": "homecenter",
   "platform": "shopify",
-  "seen": 21445,
-  "on_sale": 6975,
-  "changes": 23,
+  "seen": 21451,
+  "on_sale": 6981,
+  "changes": 9,
   "status": "ok",
-  "seconds": 87
+  "seconds": 97
  },
  {
   "id": "foxhome",
   "platform": "shopify",
   "seen": 1200,
   "on_sale": 177,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
   "seconds": 6
  },
@@ -135,7 +135,7 @@
   "platform": "shopify",
   "seen": 6263,
   "on_sale": 0,
-  "changes": 17,
+  "changes": 0,
   "status": "ok",
   "seconds": 26
  },
@@ -144,7 +144,7 @@
   "platform": "woocommerce",
   "seen": 620,
   "on_sale": 311,
-  "changes": 268,
+  "changes": 0,
   "status": "ok",
   "seconds": 13
  },
@@ -160,16 +160,16 @@
   "platform": "magento",
   "seen": 5643,
   "on_sale": 3884,
-  "changes": 1140,
+  "changes": 0,
   "status": "ok",
-  "seconds": 34
+  "seconds": 33
  },
  {
   "id": "ahava",
   "platform": "shopify",
   "seen": 181,
   "on_sale": 46,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
   "seconds": 1
  },
@@ -178,16 +178,16 @@
   "platform": "shopify",
   "seen": 5400,
   "on_sale": 2926,
-  "changes": 1362,
+  "changes": 0,
   "status": "ok",
-  "seconds": 23
+  "seconds": 22
  },
  {
   "id": "laline",
   "platform": "shopify",
   "seen": 366,
   "on_sale": 0,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
   "seconds": 2
  },
