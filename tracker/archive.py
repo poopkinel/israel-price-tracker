@@ -11,13 +11,19 @@ their place in the order again (see HostPauses and submit_all).
 
 The archive can also accept a request and only then find the site paused: the request gets a job
 number, and the capture fails a moment later. So the run asks about each accepted request about a
-minute afterwards (Saver.outcome) and treats such a late failure as the same pause. A site that was
+minute afterwards (Saver.outcome) and treats such a late failure as the same pause; likewise when
+the capture failed because the store's site refused the archive's crawler (403). A site that was
 paused gets one page at a time for the rest of the run, each waiting for the outcome of the one
 before: three pages a minute is what the stores' sites refuse, and a new run starts afresh.
 
+When the Wayback Machine itself cannot be reached (connection refused or timed out), the run does
+not give up: it waits 5, 10, 20, then 30 minutes and tries one page each time, and goes on as
+before once an answer arrives (see unreachable and submit_all).
+
 Environment:
   IA_ACCESS_KEY / IA_SECRET_KEY  archive.org S3 keys (optional; higher limits when set)
-  MAX_SAVES                      max submissions this run (default 2500)
+  MAX_SAVES                      max pages sent this run (default 2500); pages passed over because
+                                 their site is paused do not count
   TIME_BUDGET_MIN                stop after this many minutes (default 330)
 """
 from __future__ import annotations
@@ -27,6 +33,7 @@ import hashlib
 import os
 import shutil
 from pathlib import Path
+import re
 import sys
 import threading
 import time
@@ -136,9 +143,21 @@ def todays_targets(day: str) -> list[dict]:
     return [t for _, t in ended_out] + out
 
 
+HOST_BLOCKS = "blocks access"  # in the reply "the target server blocks access to <page>. (http status=403)"
 HOST_PAUSED = "host is paused"  # in the Wayback Machine's reply "crawling this host is paused because ..."
 HOST_PAUSE_MIN = 15  # the first pause; each further one in a row is twice as long, up to HOST_PAUSE_MAX_MIN
 HOST_PAUSE_MAX_MIN = 60
+# what Saver.save returns when no answer came from the Wayback Machine at all (the name of the requests exception)
+NO_ANSWER = {"ConnectTimeout", "ConnectionError", "ReadTimeout", "Timeout", "SSLError", "ProxyError", "ChunkedEncodingError"}
+DOWN_WAIT_MIN = 5  # the first wait when the archive cannot be reached; each further one in a row is twice as long
+DOWN_WAIT_MAX_MIN = 30
+
+
+def unreachable(result: str) -> bool:
+    """True when the result of a request means the Wayback Machine did not answer at all."""
+    return result.startswith("error:") and result[6:] in NO_ANSWER
+
+
 OUTCOME_AFTER = 45  # seconds after a request is accepted before asking what became of it
 OUTCOME_AGAIN = 30  # seconds before asking again while the capture is still running
 OUTCOME_TRIES = 4
@@ -216,6 +235,7 @@ class Saver:
         self._status_at = 0.0
         self._available = 0
         self._told: set[str] = set()
+        self.why: dict[str, str] = {}  # job number -> why its capture failed, for the job log only
 
     @property
     def authed(self) -> bool:
@@ -311,22 +331,36 @@ class Saver:
 
     def outcome(self, job_id: str) -> str:
         """What became of an accepted request: 'saved', 'paused' (the store's site was paused after
-        all, so nothing was saved), 'failed' (any other reason) or 'pending' (not known yet)."""
+        all, so nothing was saved), 'blocked' (the store's site refused the archive's crawler),
+        'failed' (any other reason) or 'pending' (not known yet)."""
         try:
             j = self.s.get(f"{SAVE}/status/{job_id}", timeout=30).json()
         except (requests.RequestException, ValueError):
             return "pending"
         status = str(j.get("status") or "").lower() if isinstance(j, dict) else ""
         if status == "success":
-            return "saved" if str(j.get("http_status") or "200")[:1] in "23" else "failed"
+            if str(j.get("http_status") or "200")[:1] in "23":
+                return "saved"
+            self.why[job_id] = f"the store answered {j.get('http_status')}"  # that answer was saved, not the page
+            return "failed"
         if status == "error":
             why = f"{j.get('status_ext') or ''} {j.get('message') or ''}".lower()
-            return "paused" if HOST_PAUSED in why else "failed"
+            if HOST_PAUSED in why:
+                return "paused"
+            if HOST_BLOCKS in why:
+                return "blocked"
+            said = f"{j.get('status_ext') or j.get('exception') or ''} {j.get('message') or ''}".strip()
+            self.why[job_id] = re.sub(r"https?://\S+", "the page", said)[:100] or "no reason given"  # one reason, whatever the page
+            return "failed"
         return "pending"
 
 
-def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, workers: int, hosts: HostPauses | None = None) -> dict[str, int]:
+def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, workers: int, hosts: HostPauses | None = None, limit: int | None = None) -> dict[str, int]:
     """Submit the pages in order and log every answer; returns how many of each result.
+
+    limit is the most requests this run may send (MAX_SAVES). It counts pages actually sent, so
+    the pages of a paused site, which are passed over, do not use it up: when thousands of pages
+    at the head of the order belong to paused sites, the run still reaches the pages after them.
 
     Each worker takes the first page in the order whose site is not paused. So a paused site's
     pages are passed over, and once the pause is over they are next again (first a single page,
@@ -337,20 +371,34 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     about each one a little later. A capture that failed because the site was paused pauses the
     site here too, and from then on the site stays on trial until the run ends: one page at a
     time, the next one only when the outcome of the last is known. The log is not touched by
-    this: the row of an accepted request stays "submitted"."""
+    this: the row of an accepted request stays "submitted".
+
+    When the Wayback Machine itself does not answer (unreachable), nothing is sent for 5 minutes,
+    then one page is tried; while it still does not answer the waits double up to 30 minutes, until
+    the run's time is over. Such failures are logged as before but do not count towards giving up:
+    an outage of an hour should cost the run that hour, not the hours after it."""
     hosts = hosts or HostPauses()
     ask = getattr(saver, "outcome", None) if saver.authed else None
     watch: list[list] = []  # [when to ask, times asked, page, is this its site's trial page]
     outcomes: dict[str, dict[str, int]] = {}  # store -> outcome -> how many, for the job log
+    reasons: dict[str, dict[str, int]] = {}  # store -> why a capture failed -> how many, for the job log
     lock = threading.Lock()  # guards the log, the counters and the list of pages left
     counts: dict[str, int] = {}
     fails = [0]  # consecutive failures; a long streak means the archive stopped accepting us
     pending = list(batch)
     trying: set[str] = set()  # sites on trial that have their one page out right now
+    sent = [0]  # pages taken for sending, against limit
+    down = {"until": 0.0, "strikes": 0, "probe": False}  # the archive itself not answering: wait, then one page
+
+    def spent() -> bool:
+        return limit is not None and sent[0] >= limit
 
     def take():
-        """The next page to submit, or None when every page left belongs to a paused site."""
+        """The next page to submit, or None when every page left belongs to a paused site
+        (or the run has sent as many as it may)."""
         with lock:
+            if spent() or down["until"] > time.time() or (down["strikes"] and down["probe"]):
+                return None
             for i, t in enumerate(pending):
                 if hosts.paused(t["url"]):
                     continue
@@ -359,6 +407,8 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                     if host in trying:
                         continue
                     trying.add(host)
+                sent[0] += 1
+                down["probe"] = bool(down["strikes"])  # after an outage: this page shows whether the archive is back
                 return pending.pop(i)
         return None
 
@@ -385,13 +435,19 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                     continue
                 by = outcomes.setdefault(t["store"], {})
                 by[res] = by.get(res, 0) + 1
-                if res == "paused":
+                if res in ("paused", "blocked"):
+                    # either way the store's site is turning the archive away: stop sending its pages for a while
                     new = not hosts.paused(t["url"])
                     wait = hosts.pause(t["url"])
                     if new:
-                        print(f"{urlparse(t['url']).netloc}: a capture failed because crawling is paused; its pages wait {wait / 60:.0f} minutes", flush=True)
+                        said = "crawling is paused" if res == "paused" else "the site refused the archive's crawler"
+                        print(f"{urlparse(t['url']).netloc}: a capture failed because {said}; its pages wait {wait / 60:.0f} minutes", flush=True)
                 elif res == "saved":
                     hosts.saved(t["url"])
+                elif res == "failed":
+                    why = getattr(saver, "why", {}).pop(t["job_id"], "") or "no reason given"
+                    reasons.setdefault(t["store"], {}).setdefault(why, 0)
+                    reasons[t["store"]][why] += 1
                 if trial:
                     trying.discard(urlparse(t["url"]).netloc)
 
@@ -405,7 +461,18 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
         with lock:
             append_csv(logfile, [row], LOG_FIELDS)
             counts[res.split(":")[0]] = counts.get(res.split(":")[0], 0) + 1
-            if HOST_PAUSED in res:
+            down["probe"] = False
+            if down["strikes"] and not unreachable(res):
+                print("the Wayback Machine answers again", flush=True)
+                down["strikes"] = 0
+            if unreachable(res):
+                # the archive itself is not answering: wait and try one page, instead of counting towards giving up
+                if down["until"] <= time.time():
+                    down["strikes"] += 1
+                    wait = 60 * min(DOWN_WAIT_MIN * 2 ** (down["strikes"] - 1), DOWN_WAIT_MAX_MIN)
+                    down["until"] = time.time() + wait
+                    print(f"the Wayback Machine does not answer ({res}); nothing is sent for {wait / 60:.0f} minutes, then one page", flush=True)
+            elif HOST_PAUSED in res:
                 # one site's problem: set the site aside, and do not count it towards giving up
                 new = not hosts.paused(t["url"])
                 wait = hosts.pause(t["url"])
@@ -448,23 +515,32 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                 continue
             with lock:
                 left = [p["url"] for p in pending]
-            if not left:
+                out = down["until"] - time.time()
+            if not left or spent():
                 return
-            wait = hosts.seconds_left(left)
+            wait = max(hosts.seconds_left(left), out)
             if time.time() + wait > deadline:
-                return  # the paused sites' pages stay due for the next run
+                return  # the pages of paused sites, or all of them if the archive is down, stay due for the next run
             # 0 = a site on trial has its one page out right now; with outcomes to ask about, wake sooner
             time.sleep(min(wait, 10 if watch else 30) or 2)
 
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for f in [ex.submit(worker) for _ in range(workers)]:
             f.result()
-    if pending and not saver.stop.is_set():
+    if pending and spent():
+        print(f"sent the {limit} pages this run may send; {len(pending)} more stay due", flush=True)
+    elif pending and down["strikes"]:
+        print(f"the Wayback Machine did not answer until the run's time was over; {len(pending)} pages stay due", flush=True)
+    elif pending and not saver.stop.is_set():
         print(f"{len(pending)} pages of paused sites were not submitted; they stay due", flush=True)
     if outcomes:
         print("what became of the accepted requests we asked about (the rest were not asked before the run ended):", flush=True)
         for store, by in outcomes.items():
             print(f"  {store}: " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())), flush=True)
+    if reasons:
+        print("why captures failed (other than a paused site):", flush=True)
+        for store, by in reasons.items():
+            print(f"  {store}: " + ", ".join(f"{k} {v}" for k, v in sorted(by.items(), key=lambda kv: -kv[1])), flush=True)
     return counts
 
 
@@ -491,7 +567,7 @@ def main() -> int:
     saver = Saver()
     workers = 6 if saver.authed else 3
     print(f"{day}: {len(targets)} pages due today; submitting up to {max_saves} ({'authenticated' if saver.authed else 'anonymous'}, {workers} workers)", flush=True)
-    counts = submit_all(targets[:max_saves], saver, log_path(day), day, deadline, workers)
+    counts = submit_all(targets, saver, log_path(day), day, deadline, workers, limit=max_saves)
     print("done:", counts, f"remaining today: {len(targets) - sum(v for k, v in counts.items() if k in ('submitted', 'saved', 'recent'))}")
     return 0
 
