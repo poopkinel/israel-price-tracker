@@ -1,4 +1,6 @@
 """Offline tests with fake store responses. Run: python -m unittest discover tests"""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -136,6 +138,16 @@ class TrackerTest(unittest.TestCase):
             report.main()
         text = (self.tmp / "REPORT.md").read_text(encoding="utf-8")
         self.assertIn("| S | c | ✅ | 1 | 1 | 100% | 1 | 0 | 0 | 0 | 0 |", text)  # on sale since the first day
+        self.assertNotIn(report.ARCHIVE_LEGEND, text)  # no archive log yet, so no archive table
+
+    def test_report_explains_archive_results(self):
+        stores = [{"id": "s", "name": "S", "category": "c", "platform": "shopify", "base": "https://x"}]
+        common.append_csv(archive.ARCHIVE_LOG / "2026-01-01.csv", [{"date": "2026-01-01", "store": "s", "result": "submitted"}], archive.LOG_FIELDS)
+        with mock.patch.object(report, "load_stores", return_value=stores):
+            report.main()
+        text = (self.tmp / "REPORT.md").read_text(encoding="utf-8")
+        self.assertIn("| 2026-01-01 | submitted: 1 |", text)
+        self.assertIn(report.ARCHIVE_LEGEND, text)  # "submitted" is not proof of a saved copy
 
 
 class TodaysTargetsTest(unittest.TestCase):
@@ -196,6 +208,11 @@ class TodaysTargetsTest(unittest.TestCase):
                          self.row("2", self.url("a", 2), sale_since="2026-10-27")])
         self.write("b", [self.row("3", self.url("b", 3), sale_since="2026-11-05")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["2", "3", "1"])
+
+    def test_a_run_before_the_days_collection_finds_pages_due(self):
+        # a night run starts before the day's collection, so the products were last seen the day before
+        self.write("a", [self.row("1", self.url("a", 1), last_seen="2026-11-23")])
+        self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["1"])
 
     def test_pages_already_handled_today_are_skipped_but_errors_stay_due(self):
         urls = {k: self.url("a", k) for k in ("submitted", "recent", "saved", "error:paused", "rate-limited")}
@@ -377,11 +394,55 @@ class PausedHostTest(unittest.TestCase):
         self.assertGreaterEqual(len(asked_a), 4)  # tried again about every 15 minutes over 100 minutes
         self.assertLessEqual(len(asked_a), 9)  # one page each time, not the whole store
 
+    def test_the_runs_limit_counts_pages_sent_not_pages_of_a_paused_site(self):
+        # 40 pages of a paused site head the order; a limit of 4 must still reach store b behind them
+        saver = FakeSaver(lambda url, n: (PAUSED, "") if "a.co.il" in url else ("submitted", "j"))
+        with mock.patch.object(archive.time, "sleep"):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", archive.time.time() + 60, workers=1, limit=4)
+        self.assertEqual(counts, {"error": 1, "submitted": 3})
+        self.assertEqual([r["store"] for r in common.read_csv(self.log)], ["a", "b", "b", "b"])
+        self.assertEqual(len(saver.asked), 4)  # never more requests than the limit
+
+    def test_main_does_not_cut_the_days_pages_before_the_run_knows_which_sites_are_paused(self):
+        targets = [{"store": "a", "product_id": str(i), "url": f"https://a.co.il/p{i}", "sale_since": "2025-12-01"} for i in range(10)]
+        with mock.patch.object(archive, "todays_targets", return_value=targets), \
+                mock.patch.object(archive, "submit_all", return_value={}) as sub, \
+                mock.patch.dict(archive.os.environ, {"MAX_SAVES": "3"}):
+            archive.main()
+        self.assertEqual(len(sub.call_args.args[0]), 10)
+        self.assertEqual(sub.call_args.kwargs["limit"], 3)
+
     def test_run_still_stops_when_every_answer_is_an_error(self):
         saver = FakeSaver(lambda url, n: ("error:http-502", ""))
         counts = self.run_batch(saver)
         self.assertTrue(saver.stop.is_set())
         self.assertEqual(counts, {"error": 25})
+
+    def test_archive_that_does_not_answer_is_waited_for_instead_of_ending_the_run(self):
+        # as on 4 Dec 2026: no connection for the first hour of a five-hour run
+        now = [1000.0]
+        saver = FakeSaver(lambda url, n: ("error:ConnectTimeout", "") if now[0] < 1000.0 + 3600 else ("submitted", "j"))
+        answer = saver.answer
+
+        def timed(url, n):
+            now[0] += 20
+            return answer(url, n)
+
+        saver.answer = timed
+        with mock.patch.object(archive.time, "time", lambda: now[0]), \
+                mock.patch.object(archive.time, "sleep", lambda s: now.__setitem__(0, now[0] + s)):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", 1000.0 + 300 * 60, workers=1)
+        self.assertFalse(saver.stop.is_set())
+        self.assertEqual(counts["submitted"], 41)  # every page but the ones that got no answer, which stay due
+        self.assertEqual(counts["error"], 4)  # one page after waits of 5, 10 and 20 minutes, not a stream of them
+        self.assertEqual(len(saver.asked), 45)
+
+    def test_archive_that_never_answers_costs_a_few_requests_and_ends_with_the_runs_time(self):
+        saver = FakeSaver(lambda url, n: ("error:ConnectionError", ""))
+        counts = self.run_with_clock(saver, minutes=300)
+        self.assertFalse(saver.stop.is_set())
+        self.assertLessEqual(counts["error"], 13)  # 5, 10, 20 minutes, then every 30
+        self.assertEqual(len(common.read_csv(self.log)), counts["error"])  # each try is logged, as before
 
     def test_host_pause_expires(self):
         hosts = archive.HostPauses(minutes=15)
@@ -502,6 +563,51 @@ class LateFailureTest(unittest.TestCase):
         with mock.patch.object(s.s, "get", side_effect=archive.requests.ConnectionError()):
             self.assertEqual(s.outcome("spn2-1"), "pending")
 
+    def test_site_that_refuses_the_archives_crawler_is_set_aside_like_a_paused_one(self):
+        with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
+            s = archive.Saver()
+        refused = {"status": "error", "status_ext": "error:no-request",
+                   "message": "The target server blocks access to https://a.co.il/p1. (HTTP status=403)"}
+        with mock.patch.object(s.s, "get", return_value=FakeResp(refused)):
+            self.assertEqual(s.outcome("spn2-1"), "blocked")
+
+        self.more_of_b()
+        saver = self.saver(lambda url, n: "blocked" if "a.co.il" in url else "saved")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            counts = self.run_with_clock(saver, minutes=110)
+        asked_a = [u for u in saver.asked if "a.co.il" in u]
+        self.assertEqual(sum("b.co.il" in u for u in saver.asked), 305)  # the other store is not held up
+        self.assertLessEqual(len(asked_a), 12)  # a few before the first answer, then one per wait; not all 40
+        self.assertGreaterEqual(len(asked_a), 5)
+        self.assertEqual(counts, {"submitted": 305 + len(asked_a)})  # the data log is left as it was
+        self.assertIn("a.co.il: a capture failed because the site refused the archive's crawler; its pages wait 15 minutes", out.getvalue())
+        self.assertRegex(out.getvalue(), r"\n  a: blocked \d+\n")  # counted by its own name in the job log
+
+    def test_job_log_says_why_captures_failed(self):
+        with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
+            s = archive.Saver()
+        for job, answer, why in (("j1", {"status": "success", "http_status": 404}, "the store answered 404"),
+                                 ("j2", {"status": "error", "status_ext": "error:not-found", "message": "Nothing at https://a.co.il/p1 now"}, "error:not-found Nothing at the page now"),
+                                 ("j3", {"status": "error"}, "no reason given")):
+            with mock.patch.object(s.s, "get", return_value=FakeResp(answer)):
+                self.assertEqual(s.outcome(job), "failed")
+            self.assertEqual(s.why[job], why)
+        paused = {"status": "error", "status_ext": "crawling this host is paused because they are overloaded"}
+        with mock.patch.object(s.s, "get", return_value=FakeResp(paused)):
+            self.assertEqual(s.outcome("j4"), "paused")
+        self.assertNotIn("j4", s.why)  # a paused site is counted on its own
+
+        saver = self.saver(lambda url, n: "failed")  # 40 pages of store a, then 5 of store b
+        saver.why = {"job:" + t["url"]: "the store answered 404" for t in self.batch[:30]}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.run_with_clock(saver)
+        self.assertIn("why captures failed (other than a paused site):\n  a: the store answered 404 30, no reason given 10\n", out.getvalue())
+        self.assertEqual(saver.why, {})
+        # on this branch a failed capture gets its second row; the reason itself stays in the job log only
+        self.assertEqual({r["result"] for r in common.read_csv(self.log)}, {"submitted", "capture-failed:other"})
+
 
 class SnapshotCheckTest(unittest.TestCase):
     """checks/snapshots.py: the parts that need no network."""
@@ -603,6 +709,26 @@ class CaptureCheckTest(unittest.TestCase):
         lines = captures.table({"fox": {"saved": 3, "error:x": 1}, "betili": {"saved": 4}}, "store")
         self.assertEqual(lines[0], "| store | asked | saved | error:x |")
         self.assertEqual(lines[2:], ["| fox | 4 | 3 | 1 |", "| betili | 4 | 4 | 0 |"])
+
+
+class RunDayTest(unittest.TestCase):
+    """Which day's share an archive run works on."""
+
+    @staticmethod
+    def utc(text):
+        import datetime as dt
+        return dt.datetime.fromisoformat(text).replace(tzinfo=dt.timezone.utc)
+
+    def test_run_counts_for_the_israeli_day_it_starts_in(self):
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T12:01:00")), "2026-11-30")
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T17:25:00")), "2026-11-30")
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T21:29:00")), "2026-11-30")  # 23:29 in Israel
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T22:01:00")), "2026-12-01")  # 00:01 in Israel
+
+    def test_run_started_minutes_before_midnight_counts_for_the_new_day(self):
+        # the night run of 30 Nov 2026 started at 23:57 Israel time and worked five hours on 30 Nov
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T21:57:41")), "2026-12-01")
+        self.assertEqual(archive.run_day(self.utc("2026-11-30T21:30:00")), "2026-12-01")
 
 
 if __name__ == "__main__":
