@@ -24,7 +24,7 @@
   "on_sale": 795,
   "changes": 0,
   "status": "ok",
-  "seconds": 82
+  "seconds": 71
  },
  {
   "id": "commeilfaut",
@@ -51,7 +51,7 @@
   "on_sale": 156,
   "changes": 0,
   "status": "ok",
-  "seconds": 2
+  "seconds": 3
  },
  {
   "id": "ronenchen",
@@ -67,9 +67,9 @@
   "platform": "woocommerce",
   "seen": 323,
   "on_sale": 51,
-  "changes": 10,
+  "changes": 0,
   "status": "ok",
-  "seconds": 11
+  "seconds": 14
  },
  {
   "id": "princessa",
@@ -78,16 +78,16 @@
   "on_sale": 140,
   "changes": 0,
   "status": "ok",
-  "seconds": 18
+  "seconds": 16
  },
  {
   "id": "idigital",
   "platform": "shopify",
   "seen": 2143,
   "on_sale": 0,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
-  "seconds": 9
+  "seconds": 10
  },
  {
   "id": "gadgetline",
@@ -103,7 +103,7 @@
   "platform": "woocommerce",
   "status": "error",
   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.cwc.co.il/wp-json/wc/store/v1/products?per_page=100&page=1",
-  "seconds": 0
+  "seconds": 1
  },
  {
   "id": "payngo",
@@ -115,11 +115,11 @@
  {
   "id": "homecenter",
   "platform": "shopify",
-  "seen": 21425,
-  "on_sale": 6968,
-  "changes": 8,
+  "seen": 21427,
+  "on_sale": 6969,
+  "changes": 0,
   "status": "ok",
-  "seconds": 87
+  "seconds": 97
  },
  {
   "id": "foxhome",
@@ -137,7 +137,7 @@
   "on_sale": 0,
   "changes": 0,
   "status": "ok",
-  "seconds": 27
+  "seconds": 26
  },
  {
   "id": "nammal",
@@ -158,7 +158,7 @@
  {
   "id": "betili",
   "platform": "magento",
-  "seen": 5635,
+  "seen": 5605,
   "on_sale": 3876,
   "changes": 0,
   "status": "ok",
@@ -178,7 +178,7 @@
   "platform": "shopify",
   "seen": 5396,
   "on_sale": 2925,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
   "seconds": 22
  },
@@ -198,7 +198,7 @@
   "on_sale": 0,
   "changes": 0,
   "status": "ok",
-  "seconds": 5
+  "seconds": 4
  },
  {
   "id": "drugstore",
