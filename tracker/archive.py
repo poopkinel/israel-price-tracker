@@ -15,6 +15,10 @@ the capture failed because the store's site refused the archive's crawler (403).
 paused gets one page at a time for the rest of the run, each waiting for the outcome of the one
 before: three pages a minute is what the stores' sites refuse, and a new run starts afresh.
 
+When the Wayback Machine itself cannot be reached (connection refused or timed out), the run does
+not give up: it waits 5, 10, 20, then 30 minutes and tries one page each time, and goes on as
+before once an answer arrives (see unreachable and submit_all).
+
 Environment:
   IA_ACCESS_KEY / IA_SECRET_KEY  archive.org S3 keys (optional; higher limits when set)
   MAX_SAVES                      max pages sent this run (default 2500); pages passed over because
@@ -103,6 +107,17 @@ HOST_BLOCKS = "blocks access"  # in the reply "the target server blocks access t
 HOST_PAUSED = "host is paused"  # in the Wayback Machine's reply "crawling this host is paused because ..."
 HOST_PAUSE_MIN = 15  # the first pause; each further one in a row is twice as long, up to HOST_PAUSE_MAX_MIN
 HOST_PAUSE_MAX_MIN = 60
+# what Saver.save returns when no answer came from the Wayback Machine at all (the name of the requests exception)
+NO_ANSWER = {"ConnectTimeout", "ConnectionError", "ReadTimeout", "Timeout", "SSLError", "ProxyError", "ChunkedEncodingError"}
+DOWN_WAIT_MIN = 5  # the first wait when the archive cannot be reached; each further one in a row is twice as long
+DOWN_WAIT_MAX_MIN = 30
+
+
+def unreachable(result: str) -> bool:
+    """True when the result of a request means the Wayback Machine did not answer at all."""
+    return result.startswith("error:") and result[6:] in NO_ANSWER
+
+
 OUTCOME_AFTER = 45  # seconds after a request is accepted before asking what became of it
 OUTCOME_AGAIN = 30  # seconds before asking again while the capture is still running
 OUTCOME_TRIES = 4
@@ -316,7 +331,12 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     about each one a little later. A capture that failed because the site was paused pauses the
     site here too, and from then on the site stays on trial until the run ends: one page at a
     time, the next one only when the outcome of the last is known. The log is not touched by
-    this: the row of an accepted request stays "submitted"."""
+    this: the row of an accepted request stays "submitted".
+
+    When the Wayback Machine itself does not answer (unreachable), nothing is sent for 5 minutes,
+    then one page is tried; while it still does not answer the waits double up to 30 minutes, until
+    the run's time is over. Such failures are logged as before but do not count towards giving up:
+    an outage of an hour should cost the run that hour, not the hours after it."""
     hosts = hosts or HostPauses()
     ask = getattr(saver, "outcome", None) if saver.authed else None
     watch: list[list] = []  # [when to ask, times asked, page, is this its site's trial page]
@@ -328,6 +348,7 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     pending = list(batch)
     trying: set[str] = set()  # sites on trial that have their one page out right now
     sent = [0]  # pages taken for sending, against limit
+    down = {"until": 0.0, "strikes": 0, "probe": False}  # the archive itself not answering: wait, then one page
 
     def spent() -> bool:
         return limit is not None and sent[0] >= limit
@@ -336,7 +357,7 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
         """The next page to submit, or None when every page left belongs to a paused site
         (or the run has sent as many as it may)."""
         with lock:
-            if spent():
+            if spent() or down["until"] > time.time() or (down["strikes"] and down["probe"]):
                 return None
             for i, t in enumerate(pending):
                 if hosts.paused(t["url"]):
@@ -347,6 +368,7 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                         continue
                     trying.add(host)
                 sent[0] += 1
+                down["probe"] = bool(down["strikes"])  # after an outage: this page shows whether the archive is back
                 return pending.pop(i)
         return None
 
@@ -399,7 +421,18 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
         with lock:
             append_csv(logfile, [row], LOG_FIELDS)
             counts[res.split(":")[0]] = counts.get(res.split(":")[0], 0) + 1
-            if HOST_PAUSED in res:
+            down["probe"] = False
+            if down["strikes"] and not unreachable(res):
+                print("the Wayback Machine answers again", flush=True)
+                down["strikes"] = 0
+            if unreachable(res):
+                # the archive itself is not answering: wait and try one page, instead of counting towards giving up
+                if down["until"] <= time.time():
+                    down["strikes"] += 1
+                    wait = 60 * min(DOWN_WAIT_MIN * 2 ** (down["strikes"] - 1), DOWN_WAIT_MAX_MIN)
+                    down["until"] = time.time() + wait
+                    print(f"the Wayback Machine does not answer ({res}); nothing is sent for {wait / 60:.0f} minutes, then one page", flush=True)
+            elif HOST_PAUSED in res:
                 # one site's problem: set the site aside, and do not count it towards giving up
                 new = not hosts.paused(t["url"])
                 wait = hosts.pause(t["url"])
@@ -442,11 +475,12 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                 continue
             with lock:
                 left = [p["url"] for p in pending]
+                out = down["until"] - time.time()
             if not left or spent():
                 return
-            wait = hosts.seconds_left(left)
+            wait = max(hosts.seconds_left(left), out)
             if time.time() + wait > deadline:
-                return  # the paused sites' pages stay due for the next run
+                return  # the pages of paused sites, or all of them if the archive is down, stay due for the next run
             # 0 = a site on trial has its one page out right now; with outcomes to ask about, wake sooner
             time.sleep(min(wait, 10 if watch else 30) or 2)
 
@@ -455,6 +489,8 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
             f.result()
     if pending and spent():
         print(f"sent the {limit} pages this run may send; {len(pending)} more stay due", flush=True)
+    elif pending and down["strikes"]:
+        print(f"the Wayback Machine did not answer until the run's time was over; {len(pending)} pages stay due", flush=True)
     elif pending and not saver.stop.is_set():
         print(f"{len(pending)} pages of paused sites were not submitted; they stay due", flush=True)
     if outcomes:

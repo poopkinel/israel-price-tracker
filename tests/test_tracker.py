@@ -418,6 +418,32 @@ class PausedHostTest(unittest.TestCase):
         self.assertTrue(saver.stop.is_set())
         self.assertEqual(counts, {"error": 25})
 
+    def test_archive_that_does_not_answer_is_waited_for_instead_of_ending_the_run(self):
+        # as on 4 Dec 2026: no connection for the first hour of a five-hour run
+        now = [1000.0]
+        saver = FakeSaver(lambda url, n: ("error:ConnectTimeout", "") if now[0] < 1000.0 + 3600 else ("submitted", "j"))
+        answer = saver.answer
+
+        def timed(url, n):
+            now[0] += 20
+            return answer(url, n)
+
+        saver.answer = timed
+        with mock.patch.object(archive.time, "time", lambda: now[0]), \
+                mock.patch.object(archive.time, "sleep", lambda s: now.__setitem__(0, now[0] + s)):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", 1000.0 + 300 * 60, workers=1)
+        self.assertFalse(saver.stop.is_set())
+        self.assertEqual(counts["submitted"], 41)  # every page but the ones that got no answer, which stay due
+        self.assertEqual(counts["error"], 4)  # one page after waits of 5, 10 and 20 minutes, not a stream of them
+        self.assertEqual(len(saver.asked), 45)
+
+    def test_archive_that_never_answers_costs_a_few_requests_and_ends_with_the_runs_time(self):
+        saver = FakeSaver(lambda url, n: ("error:ConnectionError", ""))
+        counts = self.run_with_clock(saver, minutes=300)
+        self.assertFalse(saver.stop.is_set())
+        self.assertLessEqual(counts["error"], 13)  # 5, 10, 20 minutes, then every 30
+        self.assertEqual(len(common.read_csv(self.log)), counts["error"])  # each try is logged, as before
+
     def test_host_pause_expires(self):
         hosts = archive.HostPauses(minutes=15)
         with mock.patch.object(archive.time, "time", return_value=1000.0):
