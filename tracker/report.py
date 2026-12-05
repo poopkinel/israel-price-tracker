@@ -7,6 +7,15 @@ import json
 from .common import ARCHIVE_LOG, CURRENT, ROOT, RUNS, load_stores, read_csv, today
 
 
+# What the result words in the archive log mean. "submitted" is not proof of a saved copy.
+ARCHIVE_LEGEND = (
+    "`submitted` = הארכיון קיבל את בקשת השמירה; זה לא אישור שהדף נשמר. "
+    "בחנויות שעל Shopify רוב הבקשות נכשלות אחרי שהתקבלו, כי אתר החנות עונה לסורק של הארכיון שהוא עמוס (429), "
+    "כך שמספר הדפים שנשמרו בפועל קטן מהמספר שבטבלה. "
+    "`recent` = כבר קיים בארכיון עותק עדכני. `error` = הארכיון דחה את הבקשה."
+)
+
+
 def days_between(a: str, b: str) -> int:
     return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
 
@@ -58,6 +67,7 @@ def main() -> None:
                 k = r["result"].split(":")[0]
                 c[k] = c.get(k, 0) + 1
             lines.append(f"| {lp.stem} | " + ", ".join(f"{k}: {v}" for k, v in sorted(c.items())) + " |")
+        lines += ["", ARCHIVE_LEGEND]
     notes = [f"- **{s['name']}**: {s['note']}" for s in load_stores() if s.get("note")]
     if notes:
         lines += ["", "## הערות על חנויות", ""] + notes
