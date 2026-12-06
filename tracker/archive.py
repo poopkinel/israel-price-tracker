@@ -19,6 +19,10 @@ When the Wayback Machine itself cannot be reached (connection refused or timed o
 not give up: it waits 5, 10, 20, then 30 minutes and tries one page each time, and goes on as
 before once an answer arrives (see unreachable and submit_all).
 
+When the Wayback Machine answers that the account's daily limit of captures is used up, the run
+does not end either: it waits 30 minutes at a time and tries one page, until the archive takes
+pages again or the run's time is over. The job log gets the archive's answer in full.
+
 Environment:
   IA_ACCESS_KEY / IA_SECRET_KEY  archive.org S3 keys (optional; higher limits when set)
   MAX_SAVES                      max pages sent this run (default 2500); pages passed over because
@@ -115,6 +119,8 @@ HOST_PAUSE_MAX_MIN = 60
 NO_ANSWER = {"ConnectTimeout", "ConnectionError", "ReadTimeout", "Timeout", "SSLError", "ProxyError", "ChunkedEncodingError"}
 DOWN_WAIT_MIN = 5  # the first wait when the archive cannot be reached; each further one in a row is twice as long
 DOWN_WAIT_MAX_MIN = 30
+DAILY_LIMIT = "daily-limit"  # what Saver.save returns when the archive says the account's captures for the day are used up
+DAILY_LIMIT_WAIT_MIN = 30  # then nothing is sent for this long, and one page is tried
 
 
 def unreachable(result: str) -> bool:
@@ -200,6 +206,7 @@ class Saver:
         self._available = 0
         self._told: set[str] = set()
         self.why: dict[str, str] = {}  # job number -> why its capture failed, for the job log only
+        self.account: dict = {}  # the archive's last answer about the account (/save/status/user), for the job log only
 
     @property
     def authed(self) -> bool:
@@ -214,7 +221,9 @@ class Saver:
                     try:
                         j = self.s.get(SAVE + "/status/user", timeout=30).json()
                         self._available = int(j.get("available", 1))
+                        self.account = j if isinstance(j, dict) else {}
                         if j.get("daily_captures_limit") and j.get("daily_captures", 0) >= j["daily_captures_limit"]:
+                            print(f"stopping: the account's status shows the day's captures used up: {j}", flush=True)
                             self.stop.set()
                     except (requests.RequestException, ValueError, TypeError):
                         self._available = 1  # status endpoint unavailable: fall back to trying
@@ -270,8 +279,11 @@ class Saver:
                     return "submitted", j["job_id"]
                 msg = (j.get("message") or j.get("status_ext") or "").lower()
                 if ("daily" in msg and "limit" in msg) or "per day" in msg:
-                    self.stop.set()
-                    return "daily-limit", ""
+                    # submit_all waits and tries again later; the job log gets the whole answer once
+                    if DAILY_LIMIT not in self._told:
+                        self._told.add(DAILY_LIMIT)
+                        print(f"archive answered for {url}: {j}; the account's status: {self.account or 'not known'}", flush=True)
+                    return DAILY_LIMIT, ""
                 if "active" in msg or "concurrent" in msg or "session" in msg:
                     self._pause(30)
                     last = "busy"
@@ -341,7 +353,12 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     When the Wayback Machine itself does not answer (unreachable), nothing is sent for 5 minutes,
     then one page is tried; while it still does not answer the waits double up to 30 minutes, until
     the run's time is over. Such failures are logged as before but do not count towards giving up:
-    an outage of an hour should cost the run that hour, not the hours after it."""
+    an outage of an hour should cost the run that hour, not the hours after it.
+
+    When the Wayback Machine answers that the account's captures for the day are used up
+    (DAILY_LIMIT), nothing is sent for 30 minutes, then one page is tried, and so on until a page
+    is taken again or the run's time is over: a run that meets the limit keeps the hours that
+    come after the limit is lifted. Each try is logged; the pages stay due."""
     hosts = hosts or HostPauses()
     ask = getattr(saver, "outcome", None) if saver.authed else None
     watch: list[list] = []  # [when to ask, times asked, page, is this its site's trial page]
@@ -353,7 +370,8 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     pending = list(batch)
     trying: set[str] = set()  # sites on trial that have their one page out right now
     sent = [0]  # pages taken for sending, against limit
-    down = {"until": 0.0, "strikes": 0, "probe": False}  # the archive itself not answering: wait, then one page
+    # the archive itself not answering, or the account's day used up ("limited"): wait, then one page
+    down = {"until": 0.0, "strikes": 0, "probe": False, "limited": False}
 
     def spent() -> bool:
         return limit is not None and sent[0] >= limit
@@ -431,9 +449,10 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
             append_csv(logfile, [row], LOG_FIELDS)
             counts[res.split(":")[0]] = counts.get(res.split(":")[0], 0) + 1
             down["probe"] = False
-            if down["strikes"] and not unreachable(res):
-                print("the Wayback Machine answers again", flush=True)
-                down["strikes"] = 0
+            limited = res == DAILY_LIMIT
+            if down["strikes"] and not unreachable(res) and not limited:
+                print("the Wayback Machine takes pages again" if down["limited"] else "the Wayback Machine answers again", flush=True)
+                down["strikes"], down["limited"] = 0, False
             if unreachable(res):
                 # the archive itself is not answering: wait and try one page, instead of counting towards giving up
                 if down["until"] <= time.time():
@@ -441,6 +460,13 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
                     wait = 60 * min(DOWN_WAIT_MIN * 2 ** (down["strikes"] - 1), DOWN_WAIT_MAX_MIN)
                     down["until"] = time.time() + wait
                     print(f"the Wayback Machine does not answer ({res}); nothing is sent for {wait / 60:.0f} minutes, then one page", flush=True)
+            elif limited:
+                # the account's captures for the day are used up: wait and try one page, instead of ending the run
+                if down["until"] <= time.time():
+                    down["strikes"] += 1
+                    down["limited"] = True
+                    down["until"] = time.time() + 60 * DAILY_LIMIT_WAIT_MIN
+                    print(f"the Wayback Machine says the account's daily limit is reached; nothing is sent for {DAILY_LIMIT_WAIT_MIN} minutes, then one page", flush=True)
             elif HOST_PAUSED in res:
                 # one site's problem: set the site aside, and do not count it towards giving up
                 new = not hosts.paused(t["url"])
@@ -498,6 +524,8 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
             f.result()
     if pending and spent():
         print(f"sent the {limit} pages this run may send; {len(pending)} more stay due", flush=True)
+    elif pending and down["strikes"] and down["limited"]:
+        print(f"the account's daily limit was not lifted before the run's time was over; {len(pending)} pages stay due", flush=True)
     elif pending and down["strikes"]:
         print(f"the Wayback Machine did not answer until the run's time was over; {len(pending)} pages stay due", flush=True)
     elif pending and not saver.stop.is_set():
