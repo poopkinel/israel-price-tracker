@@ -303,9 +303,12 @@ class SaverTest(unittest.TestCase):
             self.assertEqual(s.save("https://x/a"), ("submitted", "spn2-1"))
         with mock.patch.object(s.s, "post", return_value=FakeResp({"message": "You cannot make more than 100000 captures per day"})), \
              mock.patch.object(s, "_throttle"):
-            self.assertEqual(s.save("https://x/b"), ("daily-limit", ""))
-        self.assertTrue(s.stop.is_set())
-        s.stop.clear()
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(s.save("https://x/b"), ("daily-limit", ""))
+                self.assertEqual(s.save("https://x/b2"), ("daily-limit", ""))
+        self.assertFalse(s.stop.is_set())  # submit_all decides what to do: wait and try again later
+        self.assertEqual(out.getvalue().count("100000 captures per day"), 1)  # the whole answer, once per run
         msg = {"message": "The same snapshot had been made 69 hours, 47 minutes ago. You can make new capture of this URL after 72 hours."}
         with mock.patch.object(s.s, "post", return_value=FakeResp(msg)), mock.patch.object(s, "_throttle"):
             self.assertEqual(s.save("https://x/c"), ("recent", ""))
@@ -477,6 +480,31 @@ class PausedHostTest(unittest.TestCase):
         self.assertFalse(saver.stop.is_set())
         self.assertLessEqual(counts["error"], 13)  # 5, 10, 20 minutes, then every 30
         self.assertEqual(len(common.read_csv(self.log)), counts["error"])  # each try is logged, as before
+
+    def test_daily_limit_is_waited_out_instead_of_ending_the_run(self):
+        # as on 5 Dec 2026: the limit met in the evening; here it is lifted two hours into a five-hour run
+        now = [1000.0]
+
+        def answer(url, n):
+            now[0] += 20
+            return ("daily-limit", "") if now[0] < 1000.0 + 7200 else ("submitted", "j")
+
+        saver = FakeSaver(answer)
+        out = io.StringIO()
+        with mock.patch.object(archive.time, "time", lambda: now[0]), contextlib.redirect_stdout(out), \
+                mock.patch.object(archive.time, "sleep", lambda s: now.__setitem__(0, now[0] + s)):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", 1000.0 + 300 * 60, workers=1)
+        self.assertFalse(saver.stop.is_set())
+        self.assertEqual(counts["daily-limit"], 4)  # one page every 30 minutes, not a stream of them
+        self.assertEqual(counts["submitted"], 41)  # the rest, once the archive takes pages again
+        self.assertIn("takes pages again", out.getvalue())
+        self.assertEqual(sum(r["result"] == "daily-limit" for r in common.read_csv(self.log)), 4)  # logged, so still due
+
+    def test_daily_limit_that_is_not_lifted_costs_a_request_every_half_hour(self):
+        saver = FakeSaver(lambda url, n: ("daily-limit", ""))
+        counts = self.run_with_clock(saver, minutes=300)
+        self.assertFalse(saver.stop.is_set())
+        self.assertEqual(counts, {"daily-limit": 10})
 
     def test_host_pause_expires(self):
         hosts = archive.HostPauses(minutes=15)
