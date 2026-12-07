@@ -2,20 +2,20 @@
  {
   "id": "fox",
   "platform": "shopify",
-  "seen": 2885,
-  "on_sale": 2529,
-  "changes": 0,
+  "seen": 2911,
+  "on_sale": 2538,
+  "changes": 26,
   "status": "ok",
-  "seconds": 19
+  "seconds": 20
  },
  {
   "id": "megasport",
   "platform": "shopify",
-  "seen": 1677,
+  "seen": 1683,
   "on_sale": 803,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
-  "seconds": 7
+  "seconds": 8
  },
  {
   "id": "factory54",
@@ -24,7 +24,7 @@
   "on_sale": 795,
   "changes": 0,
   "status": "ok",
-  "seconds": 71
+  "seconds": 72
  },
  {
   "id": "commeilfaut",
@@ -69,7 +69,7 @@
   "on_sale": 51,
   "changes": 0,
   "status": "ok",
-  "seconds": 11
+  "seconds": 16
  },
  {
   "id": "princessa",
@@ -78,16 +78,16 @@
   "on_sale": 140,
   "changes": 0,
   "status": "ok",
-  "seconds": 15
+  "seconds": 18
  },
  {
   "id": "idigital",
   "platform": "shopify",
   "seen": 2143,
   "on_sale": 0,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
-  "seconds": 10
+  "seconds": 9
  },
  {
   "id": "gadgetline",
@@ -117,16 +117,16 @@
   "platform": "shopify",
   "seen": 21417,
   "on_sale": 6906,
-  "changes": 62,
+  "changes": 0,
   "status": "ok",
   "seconds": 97
  },
  {
   "id": "foxhome",
   "platform": "shopify",
-  "seen": 1200,
+  "seen": 1201,
   "on_sale": 177,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
   "seconds": 6
  },
@@ -146,7 +146,7 @@
   "on_sale": 138,
   "changes": 0,
   "status": "ok",
-  "seconds": 9
+  "seconds": 10
  },
  {
   "id": "cookbake",
@@ -158,11 +158,11 @@
  {
   "id": "betili",
   "platform": "magento",
-  "seen": 5644,
+  "seen": 5614,
   "on_sale": 3875,
-  "changes": 10,
+  "changes": 0,
   "status": "ok",
-  "seconds": 31
+  "seconds": 32
  },
  {
   "id": "ahava",
@@ -176,9 +176,9 @@
  {
   "id": "dealcosmetics",
   "platform": "shopify",
-  "seen": 5378,
-  "on_sale": 2917,
-  "changes": 0,
+  "seen": 5382,
+  "on_sale": 2963,
+  "changes": 145,
   "status": "ok",
   "seconds": 23
  },
@@ -198,7 +198,7 @@
   "on_sale": 0,
   "changes": 0,
   "status": "ok",
-  "seconds": 4
+  "seconds": 5
  },
  {
   "id": "drugstore",
