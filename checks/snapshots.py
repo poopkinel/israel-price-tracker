@@ -114,6 +114,16 @@ def latest_snapshot(session, url: str, since: str) -> str:
     return rows[-1][0] if len(rows) > 1 else ""
 
 
+def request_state(j: dict) -> str:
+    """What the archive says about a request of ours. This check has no account keys, and the
+    archive tells the outcome only to the account that asked: its "you need to be logged in" is
+    about this check, not about the request (use the capture check for outcomes)."""
+    said = " ".join(str(j.get(k, "")) for k in ("status", "status_ext", "message") if j.get(k))[:120]
+    if "logged in" in said.lower():
+        return "outcome not shown to a check without the account's keys"
+    return said
+
+
 def why_none(session, t: dict) -> str:
     """For a page with no good copy: the copies that do exist, and the state of our last request."""
     out = []
@@ -124,7 +134,7 @@ def why_none(session, t: dict) -> str:
         time.sleep(DELAY)
         if t.get("job_id"):
             j = session.get(f"https://web.archive.org/save/status/{t['job_id']}", headers={"Accept": "application/json"}, timeout=60).json()
-            out.append(f"last request ({t['submitted']}): " + " ".join(str(j.get(k, "")) for k in ("status", "status_ext", "message") if j.get(k))[:120])
+            out.append(f"last request ({t['submitted']}): " + request_state(j))
             time.sleep(DELAY)
     except (requests.RequestException, ValueError) as e:
         out.append(f"lookup failed: {type(e).__name__}")

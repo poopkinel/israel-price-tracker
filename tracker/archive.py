@@ -18,7 +18,8 @@ before: three pages a minute is what the stores' sites refuse, and a new run sta
 
 When the Wayback Machine itself cannot be reached (connection refused or timed out), the run does
 not give up: it waits 5, 10, 20, then 30 minutes and tries one page each time, and goes on as
-before once an answer arrives (see unreachable and submit_all).
+before once an answer arrives (see unreachable and submit_all). The same when it answers "you need
+to be logged in" to the account's keys, which it does for some minutes now and then.
 
 When the Wayback Machine answers that the account's daily limit of captures is used up, the run
 does not end either: it waits 30 minutes at a time and tries one page, until the archive takes
@@ -159,9 +160,13 @@ DAILY_LIMIT = "daily-limit"  # what Saver.save returns when the archive says the
 DAILY_LIMIT_WAIT_MIN = 30  # then nothing is sent for this long, and one page is tried
 
 
+NOT_LOGGED_IN = "you need to be logged in"  # the archive's sign-in service fails now and then and it answers this to valid keys
+
+
 def unreachable(result: str) -> bool:
-    """True when the result of a request means the Wayback Machine did not answer at all."""
-    return result.startswith("error:") and result[6:] in NO_ANSWER
+    """True when the result of a request means the Wayback Machine did not answer at all, or
+    answered that it does not know the account (seen for six minutes on 6 Dec 2026)."""
+    return result.startswith("error:") and (result[6:] in NO_ANSWER or result[6:].startswith(NOT_LOGGED_IN))
 
 
 OUTCOME_AFTER = 45  # seconds after a request is accepted before asking what became of it
