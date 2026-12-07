@@ -434,6 +434,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8570947731592,זוג סופגי זיעה ליד - שחור,https://www.megasport.co.il/products/33150392,19.90,29.90,1,33,2026-11-17,2026-12-01,2026-11-17,
 8570947862664,תיק ספורט - שחור,https://www.megasport.co.il/products/adim5521,249.90,,0,,2026-10-27,2026-12-05,,2026-12-05
 8570947960968,מצחיית ריצה,https://www.megasport.co.il/products/adhr7052,119.90,,0,,2026-10-27,2026-12-06,,2026-12-06
+8570948321416,סופגי זיעה לידיים,https://www.megasport.co.il/products/adht3910,59.90,,0,,2026-12-06,2026-12-06,,2026-12-06
 8570949369992,צלחת שיויי משקל BALANCE BOARD,https://www.megasport.co.il/products/33140108,87.90,,0,,2026-10-27,2026-11-22,,2026-11-22
 8570949468296,מזרן כושר,https://www.megasport.co.il/products/33140261,142.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8570949664904,מולטי טריינר גריזלי GRIZZLEY,https://www.megasport.co.il/products/104442,4990.00,,0,,2026-10-27,2026-12-06,,2026-12-06
@@ -1576,7 +1577,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8955576287368,נעלי ריצה ZENBOOST - גברים,https://www.megasport.co.il/products/adhq9527,349.00,549.90,1,37,2026-10-27,2026-12-06,2026-10-27,
 8955576320136,נעלי ריצה ZENBOOST - גברים,https://www.megasport.co.il/products/adhq9528,349.00,549.90,1,37,2026-10-27,2026-12-06,2026-10-27,
 8955576352904,נעלי סניקרס BARREDA MARY JANE - נשים,https://www.megasport.co.il/products/adki2755,284.93,379.90,1,25,2026-10-27,2026-12-06,2026-11-20,2026-11-19
-8955576483976,תיק אחסון נעליים,https://www.megasport.co.il/products/adkr8344,79.90,,0,,2026-11-12,2026-11-17,,2026-11-17
+8955576483976,תיק אחסון נעליים,https://www.megasport.co.il/products/adkr8344,79.90,,0,,2026-11-12,2026-12-06,,2026-12-06
 8955894235272,חולצת כדורגל ליברפול - גברים,https://www.megasport.co.il/products/adka6852,279.93,399.90,1,30,2026-10-27,2026-10-29,2026-10-27,
 8955894530184,"מזרן כושר 7 מ""מ",https://www.megasport.co.il/products/admt11014mn,99.90,,0,,2026-10-27,2026-11-23,,2026-11-23
 8955894628488,"מזרן כושר 10 מ""מ",https://www.megasport.co.il/products/admt11015grnl,119.90,,0,,2026-10-27,2026-12-05,,2026-12-05
@@ -1617,8 +1618,8 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8961362493576,נעלי סניקרס SPIRITAIN - גברים,https://www.megasport.co.il/products/adki4440,337.43,449.90,1,25,2026-10-27,2026-12-06,2026-11-20,2026-11-19
 8961362526344,חולצת ספורט קצרה - גברים,https://www.megasport.co.il/products/nidx0989008,159.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8961362559112,נעלי סניקרס VL COURT 3.0 - ילדים,https://www.megasport.co.il/products/adkk4553,164.93,219.90,1,25,2026-10-27,2026-12-06,2026-11-20,2026-11-19
-8961362624648,תיק גב ספיידרמן,https://www.megasport.co.il/products/adkr2367,149.90,,0,,2026-10-27,2026-11-21,,2026-11-21
-8961362657416,תיק גב מיקי,https://www.megasport.co.il/products/adkr2315,149.90,,0,,2026-11-02,2026-11-17,,2026-11-17
+8961362624648,תיק גב ספיידרמן,https://www.megasport.co.il/products/adkr2367,149.90,,0,,2026-10-27,2026-12-06,,2026-12-06
+8961362657416,תיק גב מיקי,https://www.megasport.co.il/products/adkr2315,149.90,,0,,2026-11-02,2026-12-06,,2026-12-06
 8961362690184,כובע מצחייה מיקי - ילדים,https://www.megasport.co.il/products/adkr2339,99.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8961362755720,כובע מצחייה ספיידרמן - ילדים,https://www.megasport.co.il/products/adkr2368,99.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8965067276424,נעלי קטרגל F50 HYPERFAST LEAGUE - ילדים,https://www.megasport.co.il/products/adkk1321,319.90,,0,,2026-10-27,2026-12-06,,2026-12-06
@@ -1688,13 +1689,13 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8986569179272,נעלי ספורט GALAXY 8 - תינוקות בנים,https://www.megasport.co.il/products/adki1682,134.93,179.90,1,25,2026-10-27,2026-12-06,2026-11-20,2026-11-19
 8986569212040,תיק גב,https://www.megasport.co.il/products/adkq6705,179.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8986569244808,תיק גב,https://www.megasport.co.il/products/adkq6746,179.90,,0,,2026-10-27,2026-11-03,,2026-11-03
-8986569277576,תיק גב,https://www.megasport.co.il/products/adkq6788,199.90,,0,,2026-11-12,2026-11-17,,2026-11-17
+8986569277576,תיק גב,https://www.megasport.co.il/products/adkq6788,199.90,,0,,2026-11-12,2026-12-06,,2026-12-06
 8986569310344,תיק גב,https://www.megasport.co.il/products/adkq9847,149.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8986569343112,כובע מצחייה,https://www.megasport.co.il/products/adkq9850,99.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8986569375880,תיק נסיעות,https://www.megasport.co.il/products/adkr4637,159.90,,0,,2026-10-27,2026-11-14,,2026-11-14
 8986569506952,תיק גב,https://www.megasport.co.il/products/adke3779,199.90,,0,,2026-11-12,2026-11-17,,2026-11-17
 8986569539720,תיק גב,https://www.megasport.co.il/products/adje3224,199.90,,0,,2026-10-27,2026-12-06,,2026-12-06
-8986569572488,תיק גב,https://www.megasport.co.il/products/adkv0511,199.90,,0,,2026-11-12,2026-11-17,,2026-11-17
+8986569572488,תיק גב,https://www.megasport.co.il/products/adkv0511,199.90,,0,,2026-11-12,2026-12-06,,2026-12-06
 8986569801864,הליכון PRIME AP5,https://www.megasport.co.il/products/104639,3599.00,,0,,2026-10-27,2026-12-06,,2026-12-06
 8987047264392,חזיית ספורט - נשים,https://www.megasport.co.il/products/adjl5491,219.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 8987047297160,טייץ קצר - נשים,https://www.megasport.co.il/products/adjw7595,139.93,199.90,1,30,2026-10-27,2026-11-09,2026-10-27,
@@ -1821,7 +1822,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 9002212622472,נעלי סניקרס GEL NUNOBIKI - יוניסקס,https://www.megasport.co.il/products/ac1203a536023,599.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 9002212688008,כובע מצחייה - ילדים,https://www.megasport.co.il/products/adjd1328,49.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 9002212720776,תיק גב,https://www.megasport.co.il/products/adjz2308,199.90,,0,,2026-10-27,2026-12-06,,2026-12-06
-9002212786312,תיק נסיעות,https://www.megasport.co.il/products/adkt3154,229.90,,0,,2026-10-27,2026-11-11,,2026-11-11
+9002212786312,תיק נסיעות,https://www.megasport.co.il/products/adkt3154,229.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 9002212819080,תיק נסיעות,https://www.megasport.co.il/products/adkt3142,259.90,,0,,2026-10-27,2026-12-06,,2026-12-06
 9002212851848,תיק נסיעות,https://www.megasport.co.il/products/adkg8002,259.90,,0,,2026-11-03,2026-11-17,,2026-11-17
 9003064656008,נעלי ספורט GO RUN CONSISTENT 2.0 - ילדות,https://www.megasport.co.il/products/sk303979lbkrg,219.90,,0,,2026-10-27,2026-12-06,,2026-12-06

@@ -450,6 +450,26 @@ class PausedHostTest(unittest.TestCase):
         self.assertEqual(counts["error"], 4)  # one page after waits of 5, 10 and 20 minutes, not a stream of them
         self.assertEqual(len(saver.asked), 45)
 
+    def test_archive_that_does_not_know_the_account_for_a_while_is_waited_for(self):
+        # as on 6 Dec 2026: "you need to be logged in" to valid keys for six minutes, 17 pages lost
+        now = [1000.0]
+        said = "error:you need to be logged in to use save page now."
+        saver = FakeSaver(lambda url, n: (said, "") if now[0] < 1000.0 + 360 else ("submitted", "j"))
+        answer = saver.answer
+
+        def timed(url, n):
+            now[0] += 20
+            return answer(url, n)
+
+        saver.answer = timed
+        with mock.patch.object(archive.time, "time", lambda: now[0]), \
+                mock.patch.object(archive.time, "sleep", lambda s: now.__setitem__(0, now[0] + s)):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", 1000.0 + 300 * 60, workers=1)
+        self.assertFalse(saver.stop.is_set())
+        self.assertLessEqual(counts["error"], 2)  # one page, a wait of 5 minutes, one more
+        self.assertEqual(counts["submitted"] + counts["error"], len(saver.asked))
+        self.assertFalse(archive.unreachable("error:http-502"))  # an answer that is an error still counts towards giving up
+
     def test_archive_that_never_answers_costs_a_few_requests_and_ends_with_the_runs_time(self):
         saver = FakeSaver(lambda url, n: ("error:ConnectionError", ""))
         counts = self.run_with_clock(saver, minutes=300)
@@ -646,6 +666,13 @@ class SnapshotCheckTest(unittest.TestCase):
         self.assertIn("&#8362;300", ctx)
         self.assertEqual(snapshots.verdict(html, "99.00", "300.00")[0], "both")
         self.assertEqual(snapshots.verdict("font-weight:300;" + " " * 80 + "<b>99 ₪</b>", "99.00", "300.00")[0], "both?")
+
+    def test_a_keyless_question_about_a_request_is_not_reported_as_a_refusal(self):
+        from checks import snapshots
+        said = snapshots.request_state({"status": "error", "message": "You need to be logged in to use Save Page Now."})
+        self.assertNotIn("logged in", said)
+        self.assertIn("keys", said)
+        self.assertEqual(snapshots.request_state({"status": "error", "status_ext": "error:host-crawling-paused"}), "error error:host-crawling-paused")
 
     def test_verdict_names_which_prices_are_on_the_page(self):
         from checks import snapshots
