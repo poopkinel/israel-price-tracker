@@ -657,6 +657,13 @@ class SnapshotCheckTest(unittest.TestCase):
         self.assertEqual(snapshots.verdict(html, "99.00", "300.00")[0], "both")
         self.assertEqual(snapshots.verdict("font-weight:300;" + " " * 80 + "<b>99 ₪</b>", "99.00", "300.00")[0], "both?")
 
+    def test_a_keyless_question_about_a_request_is_not_reported_as_a_refusal(self):
+        from checks import snapshots
+        said = snapshots.request_state({"status": "error", "message": "You need to be logged in to use Save Page Now."})
+        self.assertNotIn("logged in", said)
+        self.assertIn("keys", said)
+        self.assertEqual(snapshots.request_state({"status": "error", "status_ext": "error:host-crawling-paused"}), "error error:host-crawling-paused")
+
     def test_verdict_names_which_prices_are_on_the_page(self):
         from checks import snapshots
         self.assertEqual(snapshots.verdict("<s>64.90 ₪</s> <b>19.90 ₪</b>", "19.90", "64.90")[0], "both")
