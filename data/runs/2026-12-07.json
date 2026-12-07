@@ -4,16 +4,16 @@
   "platform": "shopify",
   "seen": 2940,
   "on_sale": 2567,
-  "changes": 32,
+  "changes": 0,
   "status": "ok",
   "seconds": 19
  },
  {
   "id": "megasport",
   "platform": "shopify",
-  "seen": 1700,
+  "seen": 1701,
   "on_sale": 801,
-  "changes": 23,
+  "changes": 3,
   "status": "ok",
   "seconds": 7
  },
@@ -22,16 +22,16 @@
   "platform": "shopify",
   "seen": 17845,
   "on_sale": 781,
-  "changes": 565,
+  "changes": 0,
   "status": "ok",
-  "seconds": 83
+  "seconds": 73
  },
  {
   "id": "commeilfaut",
   "platform": "shopify",
   "seen": 640,
   "on_sale": 427,
-  "changes": 18,
+  "changes": 0,
   "status": "ok",
   "seconds": 4
  },
@@ -49,16 +49,16 @@
   "platform": "shopify",
   "seen": 378,
   "on_sale": 158,
-  "changes": 3,
+  "changes": 0,
   "status": "ok",
   "seconds": 3
  },
  {
   "id": "ronenchen",
   "platform": "shopify",
-  "seen": 826,
-  "on_sale": 495,
-  "changes": 33,
+  "seen": 835,
+  "on_sale": 456,
+  "changes": 45,
   "status": "ok",
   "seconds": 4
  },
@@ -69,23 +69,23 @@
   "on_sale": 51,
   "changes": 0,
   "status": "ok",
-  "seconds": 12
+  "seconds": 13
  },
  {
   "id": "princessa",
   "platform": "woocommerce",
-  "seen": 528,
+  "seen": 529,
   "on_sale": 140,
-  "changes": 8,
+  "changes": 1,
   "status": "ok",
-  "seconds": 15
+  "seconds": 20
  },
  {
   "id": "idigital",
   "platform": "shopify",
   "seen": 2143,
   "on_sale": 0,
-  "changes": 36,
+  "changes": 0,
   "status": "ok",
   "seconds": 10
  },
@@ -94,7 +94,7 @@
   "platform": "shopify",
   "seen": 3272,
   "on_sale": 287,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
   "seconds": 14
  },
@@ -115,9 +115,9 @@
  {
   "id": "homecenter",
   "platform": "shopify",
-  "seen": 21421,
-  "on_sale": 7225,
-  "changes": 334,
+  "seen": 21437,
+  "on_sale": 7229,
+  "changes": 4,
   "status": "ok",
   "seconds": 87
  },
@@ -125,8 +125,8 @@
   "id": "foxhome",
   "platform": "shopify",
   "seen": 1197,
-  "on_sale": 175,
-  "changes": 0,
+  "on_sale": 1184,
+  "changes": 1031,
   "status": "ok",
   "seconds": 6
  },
@@ -135,7 +135,7 @@
   "platform": "shopify",
   "seen": 6262,
   "on_sale": 0,
-  "changes": 3,
+  "changes": 1,
   "status": "ok",
   "seconds": 26
  },
@@ -144,7 +144,7 @@
   "platform": "woocommerce",
   "seen": 404,
   "on_sale": 136,
-  "changes": 13,
+  "changes": 39,
   "status": "ok",
   "seconds": 10
  },
@@ -158,16 +158,16 @@
  {
   "id": "betili",
   "platform": "magento",
-  "seen": 5640,
-  "on_sale": 3957,
-  "changes": 228,
+  "seen": 5612,
+  "on_sale": 3926,
+  "changes": 43,
   "status": "ok",
   "seconds": 31
  },
  {
   "id": "ahava",
   "platform": "shopify",
-  "seen": 181,
+  "seen": 168,
   "on_sale": 46,
   "changes": 0,
   "status": "ok",
@@ -176,18 +176,18 @@
  {
   "id": "dealcosmetics",
   "platform": "shopify",
-  "seen": 5457,
-  "on_sale": 2975,
-  "changes": 86,
+  "seen": 5466,
+  "on_sale": 2977,
+  "changes": 12,
   "status": "ok",
-  "seconds": 22
+  "seconds": 23
  },
  {
   "id": "laline",
   "platform": "shopify",
   "seen": 367,
   "on_sale": 0,
-  "changes": 4,
+  "changes": 0,
   "status": "ok",
   "seconds": 2
  },

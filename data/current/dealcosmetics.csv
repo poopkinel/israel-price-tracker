@@ -3783,7 +3783,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 9133613678851,"סרום אורז המשפר גמישות ומעניק לחות לעור הפנים 30 מ""ל - I'm From",https://www.dealcosmetics.co.il/products/im-from-rice-serum-30ml,99.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9133619347715,קרם אורז מעניק לחות ומשפר את גוון עור הפנים 50 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-rice-cream-50g,99.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9133624754435,מסכת דבש מזינה ומעניקה מראה זוהר לעור הפנים 120 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-honey-mask-120g,152.90,169.90,1,10,2026-10-27,2026-12-07,2026-12-02,2026-12-01
-9133628915971,"סרום ג'ינסנג מזין ומעניק לחות לעור עייף 30 מ""ל - I'm From",https://www.dealcosmetics.co.il/products/im-from-ginseng-serum-30ml,129.90,,0,,2026-10-27,2026-12-07,,2026-12-07
+9133628915971,"סרום ג'ינסנג מזין ומעניק לחות לעור עייף 30 מ""ל - I'm From",https://www.dealcosmetics.co.il/products/im-from-ginseng-serum-30ml,109.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9133635010819,מסכת לענה המספקת הרגעה מיידית לעור מגורה 110 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-mugwort-mask-110g,107.90,119.90,1,10,2026-10-27,2026-12-07,2026-12-02,2026-12-01
 9133641793795,קרם לענה המסייע בהרגעת עור פנים אדמומי ומגורה 50 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-mugwort-cream-50g,119.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9134356496643,"קרם 345 טיפולי להרגעת עור פנים מגורה ונוטה לאקנה 50 מ""ל - Dr.Althea",https://www.dealcosmetics.co.il/products/dr-althea-345-relief-cream-50ml,92.60,102.90,1,10,2026-10-27,2026-12-07,2026-12-02,2026-12-01
@@ -4346,6 +4346,8 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 9297929437443,"אמפולת סנטלה להרגעה והענקת לחות לעור רגיש ואדמומי 100 מ""ל - SKIN1004",https://www.dealcosmetics.co.il/products/skin1004-centella-ampoule-100ml,84.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9297943036163,"אמפולה סנטלה להבהרה וצמצום קמטים בעור הפנים 100 מ""ל - SKIN1004",https://www.dealcosmetics.co.il/products/skin1004-tone-brightening-capsule-ampoule-100ml,71.90,79.90,1,10,2026-10-27,2026-12-07,2026-12-02,2026-12-01
 9298046255363,"קרם ג'לי קולגן אנטי אייג'ינג למיצוק והענקת זוהר לעור הפנים 50 מ""ל - medicube",https://www.dealcosmetics.co.il/products/medicube-collagen-jelly-cream-50ml,64.90,,0,,2026-10-27,2026-12-07,,2026-12-07
+9298058936579,מכשיר לשיפור ספיגת מוצרי לחות לעור הפנים בצבע ורוד - medicube,https://www.dealcosmetics.co.il/products/medicube-age-r-booster-pro-pink,881.90,979.90,1,10,2026-12-07,2026-12-07,2026-12-07,
+9298059264259,מכשיר לשיפור ספיגת מוצרי לחות לעור הפנים בצבע שחור - medicube,https://www.dealcosmetics.co.il/products/medicube-age-r-booster-pro-black,881.90,979.90,1,10,2026-12-07,2026-12-07,2026-12-07,
 9298085740803,"מי פה מנטה להלבנת השיניים 400 מ""ל - MARVIS",https://www.dealcosmetics.co.il/products/marvis-whitening-mint-mouthwash-400ml,52.00,,0,,2026-10-27,2026-11-09,,2026-11-09
 9298087674115,"מי פה קלאסיק מנטה חזקה 400 מ""ל - MARVIS",https://www.dealcosmetics.co.il/products/marvis-classic-strong-mint-mouthwash-400ml,42.00,,0,,2026-10-27,2026-12-07,,2026-12-07
 9298095538435,"קרם 1% רטינול ואורז מותסס המסייע בטיפול בקמטים ושיפור גמישות עור הפנים 50 מ""ל - SEOUL 1988",https://www.dealcosmetics.co.il/products/seoul-1988-cream-retinal-liposome-1-fermented-rice-50ml,89.90,99.90,1,10,2026-10-27,2026-12-07,2026-12-02,2026-12-01
@@ -5239,11 +5241,11 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 9555950633219,משאבת מייקאפ מתאימה ל'דאבל וור' בלבד - אסתי לאודר,https://www.dealcosmetics.co.il/products/estee-lauder-double-wear-makeup-pump,38.40,48.00,1,20,2026-10-27,2026-12-07,2026-12-01,2026-12-01
 9556028719363,תכשיר לניקוי הפנים פרש גרין רייס מוצ'י קלנסר 120 גרם - Arencia,https://www.dealcosmetics.co.il/products/arencia-fresh-green-rice-mochi-cleanser-120g,69.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9556118208771,מסכת אורז לפנים לניקוי העור ולהענקת מראה חלק ורך 110 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-rice-mask-110gr,89.90,,0,,2026-10-27,2026-12-07,,2026-12-07
-9557056913667,תכשיר אבקה על בסיס תאנים לניקוי וטיהור הפנים 50 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-fig-enzyme-powder-cleanser-50gr,107.90,119.90,1,10,2026-10-27,2026-12-07,2026-12-02,2026-12-01
+9557056913667,תכשיר אבקה על בסיס תאנים לניקוי וטיהור הפנים 50 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-fig-enzyme-powder-cleanser-50gr,72.90,79.90,1,9,2026-10-27,2026-12-07,2026-12-02,2026-12-01
 9557066514691,מסכת אורז מוקטנת לפנים לניקוי העור ולהענקת מראה חלק ורך 30 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-rice-mask-30gr,59.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9557075689731,"שמן תמצית תאנים להסרת איפור וניקוי הפנים 200 מ""ל - I'm From",https://www.dealcosmetics.co.il/products/im-from-fig-cleansing-oil-200ml,74.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9557081751811,"קצף תמצית תאנים לניקוי עמוק של עור הפנים 150 מ""ל - I'm From",https://www.dealcosmetics.co.il/products/im-from-fig-foam-cleanser-150ml,99.90,,0,,2026-10-27,2026-12-07,,2026-12-07
-9557097840899,מסכת פנים על בסיס ג'ינסנג לטיהור ולחידוש תאי העור 120 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-ginseng-mask-120g,143.90,179.90,1,20,2026-10-27,2026-12-07,2026-12-01,2026-12-01
+9557097840899,מסכת פנים על בסיס ג'ינסנג לטיהור ולחידוש תאי העור 120 גרם - I'm From,https://www.dealcosmetics.co.il/products/im-from-ginseng-mask-120g,81.90,89.90,1,9,2026-10-27,2026-12-07,2026-12-01,2026-12-01
 9557105541379,"קרם רגליים טיפולי ליובש וסדקים בניחוח לימון מסדרת 'פרופשיונל פיט' 100 מ""ל - קארט",https://www.dealcosmetics.co.il/products/kart-dry-amp-cracked-feet-cream-100ml,178.40,209.90,1,15,2026-10-27,2026-12-07,2026-12-02,2026-12-01
 9557111439619,טופיק לשיער - אופטימייזר לקו השיער - Toppik,https://www.dealcosmetics.co.il/products/toppik-hairline-optimizer,39.90,,0,,2026-10-27,2026-12-07,,2026-12-07
 9567216304387,פדי טונר לניקוי עמוק של עור הפנים - עדה לזורגן,https://www.dealcosmetics.co.il/products/adah-lazorgan-clean-scene-toner-pads-80ml,110.40,129.90,1,15,2026-10-27,2026-12-07,2026-12-04,2026-12-03
@@ -5787,3 +5789,10 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 9867583750403,מסיר קוטיקולה שלב 3 לריכוך העור סביב הציפורניים 150 מ״ל - קלירנס,https://www.dealcosmetics.co.il/products/clearance-step-3-cuticle-remover-150ml,89.90,,0,,2026-12-07,2026-12-07,,2026-12-07
 9867646370051,עיפרון עיניים 'פיטו קול סטאר' בגימור מנצנץ עמיד במים - סיסלי,https://www.dealcosmetics.co.il/products/sisley-phyto-khol-star-waterproof-0-3g,220.00,,0,,2026-12-07,2026-12-07,,2026-12-07
 9867663180035,עיפרון עיניים 'פיטו קול סטאר' בגימור מאט עמיד במים - סיסלי,https://www.dealcosmetics.co.il/products/עיפרון-עיניים-פיטו-קול-סטאר-בגימור-מנצנץ-עמיד-במים-סיסלי-copy,220.00,,0,,2026-12-07,2026-12-07,,2026-12-07
+9869300793603,פלטת 4 צלליות 'פיטו איי פאלט' עם גימורים שונים ליצירת מראה איפור מושלם - סיסלי,https://www.dealcosmetics.co.il/products/sisley-phyto-eye-palette-7-2g,460.00,,0,,2026-12-07,2026-12-07,,2026-12-07
+9869357383939,צללית סטיק 'פיטו איי טוויסט' עמידה במים ולאורך זמן - סיסלי,https://www.dealcosmetics.co.il/products/sisley-phyto-eye-twist-1-5g,206.00,,0,,2026-12-07,2026-12-07,,2026-12-07
+9869437305091,צללית נוזלית 'אומברה אקלה ליקוויד' עמידה במיוחד הניתנת לבנייה - סיסלי,https://www.dealcosmetics.co.il/products/sisley-ombre-eclat-liquide-6-5ml,210.00,,0,,2026-12-07,2026-12-07,,2026-12-07
+9869484687619,מסקרה 'פיטו נואר' מעבה ומרימה את הריסים - סיסלי,https://www.dealcosmetics.co.il/products/sisley-phyto-noir-volume-lift-mascara-7ml,279.00,,0,,2026-12-07,2026-12-07,,2026-12-07
+9869524009219,מסקרה 'סו קארל' מעגלת ומחזקת את הריסים - סיסלי,https://www.dealcosmetics.co.il/products/sisley-so-curl-mascara-10ml,265.00,,0,,2026-12-07,2026-12-07,,2026-12-07
+9869616709891,מסקרה 'סו אינטנס' מעבה למראה ריסים מלאי נוכחות - סיסלי,https://www.dealcosmetics.co.il/products/sisley-so-intense-thickening-mascara-7-5ml,265.00,,0,,2026-12-07,2026-12-07,,2026-12-07
+9869727662339,"עפרון גבות 'פיטו סורסיל דיזיין' 3 ב-1 לעיצוב, מילוי והדגשת הגבות - סיסלי",https://www.dealcosmetics.co.il/products/sisley-phyto-sourcils-design-3-in-1-brow-pencil-0-4g,265.00,,0,,2026-12-07,2026-12-07,,2026-12-07
