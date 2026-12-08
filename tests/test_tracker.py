@@ -494,6 +494,27 @@ class PausedHostTest(unittest.TestCase):
         self.assertEqual(counts["submitted"] + counts["error"], len(saver.asked))
         self.assertFalse(archive.unreachable("error:http-502"))  # an answer that is an error still counts towards giving up
 
+    def test_archive_that_answers_with_a_server_error_for_a_while_is_waited_for(self):
+        # as on 8 Dec 2026: 503 for four minutes, 15 pages in a row lost (each asked four times); 25 would have ended the run
+        now = [1000.0]
+        saver = FakeSaver(lambda url, n: ("http-503", "") if now[0] < 1000.0 + 600 else ("submitted", "j"))
+        answer = saver.answer
+
+        def timed(url, n):
+            now[0] += 20
+            return answer(url, n)
+
+        saver.answer = timed
+        with mock.patch.object(archive.time, "time", lambda: now[0]), \
+                mock.patch.object(archive.time, "sleep", lambda s: now.__setitem__(0, now[0] + s)):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", 1000.0 + 300 * 60, workers=1)
+        self.assertFalse(saver.stop.is_set())
+        self.assertLessEqual(counts["http-503"], 2)  # one page, a wait of 5 minutes, one more
+        self.assertEqual(counts["submitted"] + counts["http-503"], len(saver.asked))
+        self.assertTrue(archive.unreachable("http-502"))
+        self.assertFalse(archive.unreachable("http-403"))  # a refusal is an answer and still counts towards giving up
+        self.assertFalse(archive.unreachable("rate-limited"))
+
     def test_archive_that_never_answers_costs_a_few_requests_and_ends_with_the_runs_time(self):
         saver = FakeSaver(lambda url, n: ("error:ConnectionError", ""))
         counts = self.run_with_clock(saver, minutes=300)
