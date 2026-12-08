@@ -266,6 +266,8 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 15545093161096,נעלי סניקרס BREAKNET SLEEK נשים - שחור,https://www.megasport.co.il/products/adih5466,239.93,319.90,1,25,2026-12-07,2026-12-08,2026-12-07,
 15545093259400,חולצת ספורט - נשים,https://www.megasport.co.il/products/sklt283bupk,119.90,,0,,2026-12-08,2026-12-08,,2026-12-08
 15545093423240,חולצת ספורט - נשים,https://www.megasport.co.il/products/sklt283ofwm,119.90,,0,,2026-12-08,2026-12-08,,2026-12-08
+15547917762696,מכנסיים ארוכים - גברים,https://www.megasport.co.il/products/skm2004blk,199.90,,0,,2026-12-08,2026-12-08,,2026-12-08
+15547917795464,מכנסיים ארוכים - גברים,https://www.megasport.co.il/products/skm2004dkgy,199.90,,0,,2026-12-08,2026-12-08,,2026-12-08
 15547918712968,נעלי כדורסל RENEW ELEVATE 3 גברים - שחור / לבן / אדום,https://www.megasport.co.il/products/nidd9304100,349.90,,0,,2026-12-08,2026-12-08,,2026-12-08
 8564018118792,חולצת טי-שירט קצרה - גברים,https://www.megasport.co.il/products/niar4997013,119.90,,0,,2026-11-22,2026-12-08,,2026-12-08
 8564018479240,בגד ים - ילדות,https://www.megasport.co.il/products/ninessa764001,143.94,239.90,1,40,2026-10-27,2026-12-08,2026-10-27,
@@ -1165,7 +1167,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8742837059720,נעלי ספורט STELLAR RIDE - ילדים,https://www.megasport.co.il/products/nihq3266001,209.93,279.90,1,25,2026-10-27,2026-12-08,2026-11-20,2026-11-19
 8742837158024,קפוצ'ון - גברים,https://www.megasport.co.il/products/ua6003864001,259.95,519.90,1,50,2026-10-27,2026-11-25,2026-10-27,
 8742837354632,ג'קט - גברים,https://www.megasport.co.il/products/nfta88xhdhl,899.90,,0,,2026-10-27,2026-12-08,,2026-12-08
-8744534311048,חולצת ריצה גברים - שחור,https://www.megasport.co.il/products/916613099,99.90,,0,,2026-11-10,2026-11-10,,2026-11-10
+8744534311048,חולצת ריצה גברים - שחור,https://www.megasport.co.il/products/916613099,49.95,99.90,1,50,2026-11-10,2026-12-08,2026-12-08,2026-11-10
 8744534802568,נעלי ספורט CITY RESPONSE (GS) - ילדים,https://www.megasport.co.il/products/nihq2007004,239.92,299.90,1,20,2026-10-27,2026-12-08,2026-11-02,2026-11-01
 8744534835336,נעלי ספורט STELLAR RIDE - ילדים,https://www.megasport.co.il/products/nihq3266005,209.93,279.90,1,25,2026-10-27,2026-12-08,2026-11-20,2026-11-19
 8745542090888,נעלי סניקרס COURT BOROUGH MID 2 - ילדות,https://www.megasport.co.il/products/nicd7783105,223.92,279.90,1,20,2026-10-27,2026-12-08,2026-10-27,
@@ -1537,7 +1539,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8928249643144,משקפת שחייה,https://www.megasport.co.il/products/194151219517,179.90,,0,,2026-11-05,2026-12-08,,2026-12-08
 8929977368712,חולצת טי-שירט - גברים,https://www.megasport.co.il/products/ua1382801026,131.94,219.90,1,40,2026-10-27,2026-11-30,2026-10-27,
 8929977401480,נעלי ספורט TENSAUR SPORT 3.0 - תינוקות,https://www.megasport.co.il/products/adjq1852,112.43,149.90,1,25,2026-10-27,2026-12-08,2026-11-20,2026-11-19
-8929977499784,נעלי ספורט GALAXY 8 - ילדות,https://www.megasport.co.il/products/adki1671,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-10-27,
+8929977499784,נעלי ספורט GALAXY 8 - נערות,https://www.megasport.co.il/products/adki1671,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-10-27,
 8929977598088,בקבוק ספורט,https://www.megasport.co.il/products/adks9666,79.90,,0,,2026-11-19,2026-12-08,,2026-12-08
 8929977630856,בקבוק ספורט,https://www.megasport.co.il/products/adkv8999,79.90,,0,,2026-11-18,2026-12-08,,2026-12-08
 8932040900744,נעלי קטרגל PREDATOR LEAGUE - גברים,https://www.megasport.co.il/products/adih7212,284.93,379.90,1,25,2026-10-27,2026-12-08,2026-11-20,2026-11-19
@@ -1569,7 +1571,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8932042473608,חולצת ספורט קצרה - נשים,https://www.megasport.co.il/products/bds26bds03005,199.90,,0,,2026-10-27,2026-12-08,,2026-12-08
 8932042571912,חולצת ספורט קצרה - נשים,https://www.megasport.co.il/products/bds26bds03100,199.90,,0,,2026-10-27,2026-12-08,,2026-12-08
 8932042604680,חצאית ספורט - נשים,https://www.megasport.co.il/products/bds26bdsk01036,249.90,,0,,2026-11-03,2026-12-08,,2026-12-08
-8932042866824,נעלי ריצה GALAXY 8 - ילדים,https://www.megasport.co.il/products/adki1673,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-11-20,2026-11-19
+8932042866824,נעלי ריצה GALAXY 8 - נוער,https://www.megasport.co.il/products/adki1673,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-11-20,2026-11-19
 8932042965128,נעלי כדורגל PREDATOR ELITE - גברים,https://www.megasport.co.il/products/adhp9971,862.43,1149.90,1,25,2026-10-27,2026-12-08,2026-11-20,2026-11-19
 8934072975496,מכנסי ספורט קצרים - ילדים,https://www.megasport.co.il/products/ni95d313x0l,125.93,179.90,1,30,2026-10-27,2026-12-08,2026-10-27,
 8934073041032,חולצת ספורט קצרה - גברים,https://www.megasport.co.il/products/adks1145,153.93,219.90,1,30,2026-10-27,2026-12-08,2026-10-27,
@@ -1594,9 +1596,9 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8944216670344,נעלי ספורט GALAXY 8 EL - ילדים,https://www.megasport.co.il/products/adla3825,149.00,219.90,1,32,2026-10-27,2026-12-08,2026-10-27,
 8944216703112,נעלי ריצה ZENBOOST - גברים,https://www.megasport.co.il/products/adih9490,349.00,549.90,1,37,2026-10-27,2026-12-08,2026-10-27,
 8944216735880,מכנסי ספורט קצרים - גברים,https://www.megasport.co.il/products/adke9634,174.93,249.90,1,30,2026-10-27,2026-12-08,2026-10-27,
-8944216768648,נעלי ספורט GALAXY 8 - ילדים,https://www.megasport.co.il/products/adki1674,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-11-20,2026-11-19
+8944216768648,נעלי ספורט GALAXY 8 - נוער,https://www.megasport.co.il/products/adki1674,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-11-20,2026-11-19
 8944216834184,נעלי ספורט RUNFALCON 5 - ילדות,https://www.megasport.co.il/products/adjp9403,149.93,199.90,1,25,2026-10-27,2026-12-08,2026-11-20,2026-11-19
-8944216899720,נעלי ספורט GALAXY 8 - ילדים,https://www.megasport.co.il/products/adki1675,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-10-27,
+8944216899720,נעלי ספורט GALAXY 8 - נוער,https://www.megasport.co.il/products/adki1675,179.00,279.90,1,36,2026-10-27,2026-12-08,2026-10-27,
 8944216932488,נעלי ספורט GALAXY 8 EL - ילדים,https://www.megasport.co.il/products/adki1689,149.00,219.90,1,32,2026-10-27,2026-12-08,2026-10-27,
 8944216965256,נעלי ספורט GALAXY 8 EL - ילדים,https://www.megasport.co.il/products/adki1691,149.00,219.90,1,32,2026-10-27,2026-12-08,2026-10-27,
 8944216998024,כובע מצחייה,https://www.megasport.co.il/products/adks4520,89.90,,0,,2026-10-27,2026-12-08,,2026-12-08
