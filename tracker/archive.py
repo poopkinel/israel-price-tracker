@@ -123,9 +123,15 @@ DAILY_LIMIT_WAIT_MIN = 30  # then nothing is sent for this long, and one page is
 NOT_LOGGED_IN = "you need to be logged in"  # the archive's sign-in service fails now and then and it answers this to valid keys
 
 
+SERVER_ERROR = re.compile(r"http-5\d\d")  # Saver.save's result when the archive answered four times with a server error page
+
+
 def unreachable(result: str) -> bool:
-    """True when the result of a request means the Wayback Machine did not answer at all, or
-    answered that it does not know the account (seen for six minutes on 6 Dec 2026)."""
+    """True when the result of a request means the Wayback Machine did not answer at all,
+    answered that it does not know the account (seen for six minutes on 6 Dec 2026), or answered
+    with a server error of its own (503 for four minutes on 8 Dec 2026)."""
+    if SERVER_ERROR.fullmatch(result):
+        return True
     return result.startswith("error:") and (result[6:] in NO_ANSWER or result[6:].startswith(NOT_LOGGED_IN))
 
 
@@ -350,7 +356,7 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
     time, the next one only when the outcome of the last is known. The log is not touched by
     this: the row of an accepted request stays "submitted".
 
-    When the Wayback Machine itself does not answer (unreachable), nothing is sent for 5 minutes,
+    When the Wayback Machine itself does not answer, or answers with a server error (unreachable), nothing is sent for 5 minutes,
     then one page is tried; while it still does not answer the waits double up to 30 minutes, until
     the run's time is over. Such failures are logged as before but do not count towards giving up:
     an outage of an hour should cost the run that hour, not the hours after it.
