@@ -275,6 +275,15 @@ class SaverTest(unittest.TestCase):
                 self.assertEqual(s.save("https://x/b2"), ("daily-limit", ""))
         self.assertFalse(s.stop.is_set())  # submit_all decides what to do: wait and try again later
         self.assertEqual(out.getvalue().count("100000 captures per day"), 1)  # the whole answer, once per run
+        # the archive's real answer of 8 Dec 2026: a limit on bandwidth, not on the number of captures
+        real = {"status": "error", "status_ext": "error:max-daily-bandwidth",
+                "message": 'You have reached your daily bandwidth limit. Please email us at "info@archive.org" if you would like to discuss this more.'}
+        with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
+            s2 = archive.Saver()
+        for answer in (real, {"status": "error", "status_ext": "error:max-daily-bandwidth"}):
+            with mock.patch.object(s2.s, "post", return_value=FakeResp(answer)), mock.patch.object(s2, "_throttle"), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(s2.save("https://x/d"), ("daily-limit", ""))
         msg = {"message": "The same snapshot had been made 69 hours, 47 minutes ago. You can make new capture of this URL after 72 hours."}
         with mock.patch.object(s.s, "post", return_value=FakeResp(msg)), mock.patch.object(s, "_throttle"):
             self.assertEqual(s.save("https://x/c"), ("recent", ""))
@@ -779,6 +788,15 @@ class CaptureCheckTest(unittest.TestCase):
         self.assertEqual(got, again)
         self.assertEqual([(r["date"], r["store"]) for r in got], [("2026-11-27", "a")] * 2 + [("2026-11-27", "b"), ("2026-11-28", "a")])
         self.assertTrue(all(r["result"] == "submitted" and r["job_id"] for r in got))
+
+    def test_weight_of_saved_pages_per_store(self):
+        from checks import captures
+        self.assertEqual(captures.weight({"status": "success", "content_length": 210705, "resources": ["a", "b", "c"]}), (210705, 3))
+        self.assertEqual(captures.weight({"status": "success"}), (0, 0))
+        self.assertIsNone(captures.weight({"status": "error", "content_length": 5}))
+        self.assertIsNone(captures.weight({"status": "pending", "resources": []}))
+        got = captures.weight_table({"a": [(2048, 10), (4096, 30), (1024, 20)], "b": []})
+        self.assertEqual(got[2:], ["| a | 3 | 2 | 20 | 4 |"])
 
     def test_table_has_a_column_for_every_outcome_seen(self):
         from checks import captures
