@@ -20,9 +20,12 @@ not give up: it waits 5, 10, 20, then 30 minutes and tries one page each time, a
 before once an answer arrives (see unreachable and submit_all). The same when it answers "you need
 to be logged in" to the account's keys, which it does for some minutes now and then.
 
-When the Wayback Machine answers that the account's daily limit of captures is used up, the run
-does not end either: it waits 30 minutes at a time and tries one page, until the archive takes
-pages again or the run's time is over. The job log gets the archive's answer in full.
+When the Wayback Machine answers that the account's daily limit is used up, the run does not end
+either: it waits 30 minutes at a time and tries one page, until the archive takes pages again or
+the run's time is over. The job log gets the archive's answer in full. The limit met so far (5 and
+8 Dec 2026, after about 2,000 captures in the UTC day) is one on bandwidth, "max-daily-bandwidth":
+the bytes the archive downloads for our captures, not their number (the account's status showed
+1,967 captures of 30,000 allowed). It was lifted between 23:40 and 01:09 UTC.
 
 Environment:
   IA_ACCESS_KEY / IA_SECRET_KEY  archive.org S3 keys (optional; higher limits when set)
@@ -118,7 +121,7 @@ HOST_PAUSE_MAX_MIN = 60
 NO_ANSWER = {"ConnectTimeout", "ConnectionError", "ReadTimeout", "Timeout", "SSLError", "ProxyError", "ChunkedEncodingError"}
 DOWN_WAIT_MIN = 5  # the first wait when the archive cannot be reached; each further one in a row is twice as long
 DOWN_WAIT_MAX_MIN = 30
-DAILY_LIMIT = "daily-limit"  # what Saver.save returns when the archive says the account's captures for the day are used up
+DAILY_LIMIT = "daily-limit"  # what Saver.save returns when the archive says the account's allowance for the day (bandwidth or captures) is used up
 DAILY_LIMIT_WAIT_MIN = 30  # then nothing is sent for this long, and one page is tried
 
 
@@ -287,7 +290,7 @@ class Saver:
                 if j.get("job_id"):
                     return "submitted", j["job_id"]
                 msg = (j.get("message") or j.get("status_ext") or "").lower()
-                if ("daily" in msg and "limit" in msg) or "per day" in msg:
+                if ("daily" in msg and "limit" in msg) or "per day" in msg or "max-daily" in str(j.get("status_ext") or "").lower():
                     # submit_all waits and tries again later; the job log gets the whole answer once
                     if DAILY_LIMIT not in self._told:
                         self._told.add(DAILY_LIMIT)
