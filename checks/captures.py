@@ -18,6 +18,14 @@ How to read the result
   pending        the archive has not finished the capture yet
   error:<why>    the capture failed; <why> is the archive's own short reason
   unknown        the archive no longer knows the job (too old) or gave an answer we cannot read
+
+Page weight. The account has a daily bandwidth limit at the archive ("max-daily-bandwidth", met on
+5 and 8 Dec 2026 after about 2,000 captures), so how much one capture downloads decides how many
+pages fit in a day. For the saved pages of the sample the check therefore also prints, per store,
+the median size of the page itself (the archive's "content_length", in KB) and the median number of
+files the capture fetched with it (images, scripts: the length of the archive's "resources" list).
+The archive does not say how many bytes those files were, so this compares stores; it is not a
+measure of the limit.
 """
 from __future__ import annotations
 
@@ -47,6 +55,29 @@ def outcome(j: dict) -> str:
         why = str(j.get("status_ext") or j.get("exception") or j.get("message") or "no reason given")
         return why if why.startswith("error:") else f"error:{why[:60]}"
     return "unknown"
+
+
+def weight(j: dict) -> tuple[int, int] | None:
+    """(bytes of the page itself, number of files fetched with it) for a saved capture, else None."""
+    if not isinstance(j, dict) or str(j.get("status") or "").lower() != "success":
+        return None
+    try:
+        size = int(j.get("content_length") or 0)
+    except (TypeError, ValueError):
+        size = 0
+    res = j.get("resources")
+    return size, len(res) if isinstance(res, list) else 0
+
+
+def weight_table(weights: dict[str, list[tuple[int, int]]]) -> list[str]:
+    """Markdown table: per store, the median page size and the median number of files per capture."""
+    lines = ["| store | saved | page, KB (median) | files per capture (median) | largest page, KB |", "|---|---|---|---|---|"]
+    for store, w in weights.items():
+        if not w:
+            continue
+        sizes, files = sorted(x[0] for x in w), sorted(x[1] for x in w)
+        lines.append(f"| {store} | {len(w)} | {sizes[len(w) // 2] // 1024} | {files[len(w) // 2]} | {sizes[-1] // 1024} |")
+    return lines
 
 
 def pick_jobs(days: list[str], per_store: int) -> list[dict]:
@@ -88,6 +119,7 @@ def main(argv: list[str]) -> int:
     by_store: dict[str, dict[str, int]] = {}
     by_day: dict[str, dict[str, int]] = {}
     shown: set[str] = set()
+    weights: dict[str, list[tuple[int, int]]] = {}
     details = []
     for t in jobs:
         try:
@@ -103,16 +135,21 @@ def main(argv: list[str]) -> int:
         line = f"| {t['date']} | {t['store']} | {t['submitted_at']} | {res} | {t['url']} |"
         print(line, flush=True)
         details.append(line)
+        if weight(j):
+            weights.setdefault(t["store"], []).append(weight(j))
         if res not in shown and isinstance(j, dict):
             # the archive's whole answer, once per kind of outcome, without the long lists
             shown.add(res)
             small = {k: v for k, v in j.items() if k not in ("resources", "outlinks", "counters")}
             print(f"  full answer for '{res}': {json.dumps(small, ensure_ascii=False)[:600]}", flush=True)
+            if j.get("counters"):
+                print(f"  its counters: {json.dumps(j['counters'], ensure_ascii=False)[:600]}", flush=True)
         time.sleep(DELAY)
     text = "\n".join(["## Outcome of accepted archive requests", "", "### Per store", ""] + table(by_store, "store")
                      + ["", "### Per day of the request", ""] + table(by_day, "day")
+                     + ["", "### Weight of the saved pages", ""] + weight_table(weights)
                      + ["", "### Every request asked about", "", "| day | store | submitted at (UTC) | outcome | page |", "|---|---|---|---|---|"] + details) + "\n"
-    print("\n".join(table(by_store, "store") + [""] + table(by_day, "day")), flush=True)
+    print("\n".join(table(by_store, "store") + [""] + table(by_day, "day") + ["", "weight of the saved pages:"] + weight_table(weights)), flush=True)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(text)
