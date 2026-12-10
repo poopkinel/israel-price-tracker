@@ -732,6 +732,56 @@ class SnapshotCheckTest(unittest.TestCase):
                 self.assertEqual(sorted(t["product_id"] for t in got), ["1", "5"])
                 self.assertEqual(len(snapshots.pick_sample(1, "2026-10-27", "2026-11-25")), 1)
 
+    def test_newest_copy_comes_with_its_stored_size(self):
+        from checks import snapshots
+
+        class Answer:
+            def __init__(self, rows):
+                self.text, self.rows = "x" if rows else "", rows
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return self.rows
+
+        class Session:
+            def __init__(self, rows):
+                self.rows, self.params = rows, None
+
+            def get(self, url, params=None, timeout=None):
+                self.params = params
+                return Answer(self.rows)
+
+        s = Session([["timestamp", "length"], ["20261101000000", "900"], ["20261208101500", "412345"]])
+        self.assertEqual(snapshots.latest_snapshot(s, "https://s/1", "2026-10-27"), ("20261208101500", 412345))
+        self.assertEqual(s.params["filter"], "statuscode:200")  # only good copies are weighed
+        self.assertEqual(snapshots.latest_snapshot(Session([]), "https://s/1", "2026-10-27"), ("", 0))
+        self.assertEqual(snapshots.latest_snapshot(Session([["timestamp", "length"], ["20261208101500", "-"]]), "u", "2026-10-27"),
+                         ("20261208101500", 0))  # a copy without a size is still a copy
+
+    def test_weights_are_medians_per_store_heaviest_first(self):
+        from checks import snapshots
+        got = snapshots.weight_lines({"light": [2048, 4096, 1024], "heavy": [1024 * 400, 1024 * 600]})
+        self.assertEqual(got[2:], ["| heavy | 2 | 500 | 600 |", "| light | 3 | 2 | 4 |"])
+
+    def test_stores_without_a_weighed_copy_get_other_on_sale_pages(self):
+        from checks import snapshots
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            row = dict(title="", price="5.00", compare_at="9.00", on_sale="1", discount_pct="44",
+                       first_seen="2026-10-27", last_seen="2026-11-25", sale_since="2026-11-30", last_full_price_seen="")
+            for store in ("a", "b"):
+                common.write_csv(d / f"{store}.csv", [dict(row, product_id="1", url=f"https://{store}/1"),
+                                                      dict(row, product_id="2", url=f"https://{store}/2"),
+                                                      dict(row, product_id="3", url=f"https://{store}/3", on_sale="0")],
+                                 common.CURRENT_FIELDS)
+            with mock.patch.object(snapshots, "CURRENT", d), \
+                    mock.patch.object(snapshots, "load_stores", lambda: [{"id": "a"}, {"id": "b"}, {"id": "never-collected"}]):
+                got = snapshots.unweighed_pages(5, {"a"})
+                self.assertEqual(sorted(t["url"] for t in got), ["https://b/1", "https://b/2"])
+                self.assertEqual(len(snapshots.unweighed_pages(1, set())), 2)
+
 
 class CaptureCheckTest(unittest.TestCase):
     """checks/captures.py: the parts that need no network."""

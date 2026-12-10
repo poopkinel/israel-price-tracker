@@ -25,6 +25,7 @@ import datetime as dt
 import hashlib
 import os
 import re
+import statistics
 import sys
 import time
 
@@ -105,13 +106,39 @@ def pick_sample(per_store: int, first_day: str, last_day: str) -> list[dict]:
     return out
 
 
-def latest_snapshot(session, url: str, since: str) -> str:
-    """Timestamp (YYYYMMDDhhmmss) of the newest good saved copy since that day, or ''."""
-    r = session.get(CDX, params={"url": url, "output": "json", "fl": "timestamp", "from": since.replace("-", ""),
+def latest_snapshot(session, url: str, since: str) -> tuple[str, int]:
+    """(timestamp YYYYMMDDhhmmss, stored size in bytes) of the newest good saved copy since that
+    day, or ('', 0). The size is the archive's own `length`: the page's HTML as stored, compressed,
+    without the images and scripts fetched with it."""
+    r = session.get(CDX, params={"url": url, "output": "json", "fl": "timestamp,length", "from": since.replace("-", ""),
                                  "filter": "statuscode:200", "limit": "-1"}, timeout=60)
     r.raise_for_status()
     rows = r.json() if r.text.strip() else []
-    return rows[-1][0] if len(rows) > 1 else ""
+    if len(rows) < 2:
+        return "", 0
+    ts, length = rows[-1][0], rows[-1][1] if len(rows[-1]) > 1 else ""
+    return ts, int(length) if str(length).isdigit() else 0
+
+
+def unweighed_pages(per_store: int, weighed: set[str]) -> list[dict]:
+    """Per store that has no weighed copy yet (no product on sale since the first day, or none of
+    them saved): some on-sale pages, in the same fixed order, to weigh whatever copy exists."""
+    out = []
+    for s in load_stores():
+        if s["id"] in weighed:
+            continue
+        rows = [r for r in read_csv(CURRENT / f"{s['id']}.csv") if r["on_sale"] == "1" and r.get("url")]
+        rows.sort(key=lambda r: hashlib.md5(r["url"].encode()).hexdigest())
+        out += [dict(r, store=s["id"]) for r in rows[:per_store]]
+    return out
+
+
+def weight_lines(sizes: dict[str, list[int]]) -> list[str]:
+    """A table of the median and largest stored size of the saved copies per store, heaviest first."""
+    out = ["| store | copies weighed | median KB | largest KB |", "|---|---|---|---|"]
+    for store, v in sorted(sizes.items(), key=lambda kv: -statistics.median(kv[1])):
+        out.append(f"| {store} | {len(v)} | {statistics.median(v) / 1024:.0f} | {max(v) / 1024:.0f} |")
+    return out
 
 
 def request_state(j: dict) -> str:
@@ -150,12 +177,14 @@ def main(argv: list[str]) -> int:
     s = requests.Session()
     s.headers["User-Agent"] = USER_AGENT
     histories: dict[str, list[dict]] = {}
-    lines, totals = [], {}
+    lines, totals, sizes = [], {}, {}
     for t in sample:
         res, ctx, ts, price, before = "none", "", "", "", ""
         try:
-            ts = latest_snapshot(s, t["url"], first_day)
+            ts, size = latest_snapshot(s, t["url"], first_day)
             time.sleep(DELAY)
+            if size:
+                sizes.setdefault(t["store"], []).append(size)
             if ts:
                 day = dt.datetime.strptime(ts, "%Y%m%d%H%M%S").date().isoformat()
                 hist = histories.setdefault(t["store"], read_csv(HISTORY / f"{t['store']}.csv"))
@@ -178,7 +207,20 @@ def main(argv: list[str]) -> int:
     for store, c in totals.items():
         summary.append(f"| {store} | " + " | ".join(str(c.get(k, 0)) for k in ("both", "both?", "price", "before", "before?", "neither", "none", "no-data", "failed")) + " |")
     text = "\n".join(["## Archived snapshots against the data", ""] + summary + [""] + head + lines) + "\n"
+    for t in unweighed_pages(per_store, set(sizes)):  # stores the sample above could not weigh
+        try:
+            _, size = latest_snapshot(s, t["url"], first_day)
+            if size:
+                sizes.setdefault(t["store"], []).append(size)
+        except (requests.RequestException, ValueError):
+            pass
+        time.sleep(DELAY)
+    weights = ["## Weight of the saved pages", "",
+               "Stored size of the page's HTML in the archive (compressed, without images and scripts): it compares",
+               "the stores with each other; it is not the bandwidth one capture uses.", ""] + weight_lines(sizes)
+    text += "\n" + "\n".join(weights) + "\n"
     print("\n".join(summary), flush=True)
+    print("\n".join(weights), flush=True)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(text)
