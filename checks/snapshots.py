@@ -106,13 +106,37 @@ def pick_sample(per_store: int, first_day: str, last_day: str) -> list[dict]:
     return out
 
 
+RETRY_WAITS = (20, 60)  # seconds to wait before asking again when the archive is busy
+RETRY_BUDGET = 600  # seconds of such waiting in one run; after that a busy answer is a failure at once
+waited = 0
+
+
+def fetch(session, url: str, **kw):
+    """GET from web.archive.org; when it answers that it is busy (429 or a server error), wait and
+    ask again, twice at most and for ten minutes in all per run. The last answer is returned or raised as an HTTPError."""
+    global waited
+    for wait in RETRY_WAITS + (None,):
+        r = session.get(url, **kw)
+        if wait is None or waited + wait > RETRY_BUDGET or not (r.status_code == 429 or r.status_code >= 500):
+            break
+        waited += wait
+        time.sleep(wait)
+    r.raise_for_status()
+    return r
+
+
+def failure(e: Exception) -> str:
+    """'failed:HTTP 503' for an error answer, otherwise 'failed:<kind of error>'."""
+    code = getattr(getattr(e, "response", None), "status_code", None)
+    return f"failed:HTTP {code}" if code else f"failed:{type(e).__name__}"
+
+
 def latest_snapshot(session, url: str, since: str) -> tuple[str, int]:
     """(timestamp YYYYMMDDhhmmss, stored size in bytes) of the newest good saved copy since that
     day, or ('', 0). The size is the archive's own `length`: the page's HTML as stored, compressed,
     without the images and scripts fetched with it."""
-    r = session.get(CDX, params={"url": url, "output": "json", "fl": "timestamp,length", "from": since.replace("-", ""),
-                                 "filter": "statuscode:200", "limit": "-1"}, timeout=60)
-    r.raise_for_status()
+    r = fetch(session, CDX, params={"url": url, "output": "json", "fl": "timestamp,length", "from": since.replace("-", ""),
+                                    "filter": "statuscode:200", "limit": "-1"}, timeout=60)
     rows = r.json() if r.text.strip() else []
     if len(rows) < 2:
         return "", 0
@@ -189,14 +213,13 @@ def main(argv: list[str]) -> int:
                 day = dt.datetime.strptime(ts, "%Y%m%d%H%M%S").date().isoformat()
                 hist = histories.setdefault(t["store"], read_csv(HISTORY / f"{t['store']}.csv"))
                 price, before = price_on(hist, t["product_id"], day)
-                page = s.get(f"https://web.archive.org/web/{ts}id_/{t['url']}", timeout=90)
+                page = fetch(s, f"https://web.archive.org/web/{ts}id_/{t['url']}", timeout=90)
                 time.sleep(DELAY)
-                page.raise_for_status()
                 res, ctx = verdict(page.text, price, before) if price and before else ("no-data", "")
             else:
                 ctx = why_none(s, t)
         except (requests.RequestException, ValueError) as e:
-            res = f"failed:{type(e).__name__}"
+            res = failure(e)
         totals.setdefault(t["store"], {}).setdefault(res.split(":")[0], 0)
         totals[t["store"]][res.split(":")[0]] += 1
         line = f"| {t['store']} | {t['url']} | {ts[:8]} | {price} | {before} | {res} | {ctx.replace('|', '/')[:200]} |"

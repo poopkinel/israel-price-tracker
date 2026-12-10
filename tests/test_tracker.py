@@ -736,6 +736,8 @@ class SnapshotCheckTest(unittest.TestCase):
         from checks import snapshots
 
         class Answer:
+            status_code = 200
+
             def __init__(self, rows):
                 self.text, self.rows = "x" if rows else "", rows
 
@@ -759,6 +761,47 @@ class SnapshotCheckTest(unittest.TestCase):
         self.assertEqual(snapshots.latest_snapshot(Session([]), "https://s/1", "2026-10-27"), ("", 0))
         self.assertEqual(snapshots.latest_snapshot(Session([["timestamp", "length"], ["20261208101500", "-"]]), "u", "2026-10-27"),
                          ("20261208101500", 0))  # a copy without a size is still a copy
+
+    def test_a_busy_archive_is_asked_again_and_a_failure_names_the_answer(self):
+        import requests
+        from checks import snapshots
+
+        class Answer:
+            def __init__(self, code):
+                self.status_code = code
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise requests.HTTPError(response=self)
+
+        class Session:
+            def __init__(self, codes):
+                self.codes, self.asked = list(codes), 0
+
+            def get(self, url, **kw):
+                self.asked += 1
+                return Answer(self.codes.pop(0))
+
+        waits = []
+        with mock.patch.object(snapshots.time, "sleep", waits.append), mock.patch.object(snapshots, "waited", 0):
+            s = Session([503, 429, 200])
+            self.assertEqual(snapshots.fetch(s, "u").status_code, 200)
+            self.assertEqual((s.asked, waits), (3, [20, 60]))
+            s = Session([503, 503, 503, 200])
+            with self.assertRaises(requests.HTTPError) as c:
+                snapshots.fetch(s, "u")
+            self.assertEqual(s.asked, 3)  # twice more, then give up
+            self.assertEqual(snapshots.failure(c.exception), "failed:HTTP 503")
+            s = Session([404, 200])
+            with self.assertRaises(requests.HTTPError) as c:
+                snapshots.fetch(s, "u")
+            self.assertEqual(s.asked, 1)  # a real "no" is not asked again
+            with mock.patch.object(snapshots, "waited", snapshots.RETRY_BUDGET):  # the run's waiting is used up
+                s = Session([503, 200])
+                with self.assertRaises(requests.HTTPError):
+                    snapshots.fetch(s, "u")
+                self.assertEqual(s.asked, 1)
+        self.assertEqual(snapshots.failure(requests.ConnectionError()), "failed:ConnectionError")
 
     def test_weights_are_medians_per_store_heaviest_first(self):
         from checks import snapshots
