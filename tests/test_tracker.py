@@ -285,8 +285,15 @@ class SaverTest(unittest.TestCase):
                  contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(s2.save("https://x/d"), ("daily-limit", ""))
         msg = {"message": "The same snapshot had been made 69 hours, 47 minutes ago. You can make new capture of this URL after 72 hours."}
-        with mock.patch.object(s.s, "post", return_value=FakeResp(msg)), mock.patch.object(s, "_throttle"):
+        out = io.StringIO()
+        with mock.patch.object(s.s, "post", return_value=FakeResp(msg)), mock.patch.object(s, "_throttle"), \
+             contextlib.redirect_stdout(out):
             self.assertEqual(s.save("https://x/c"), ("recent", ""))
+            self.assertEqual(s.save("https://x/c2"), ("recent", ""))
+            self.assertEqual(s.save("https://y/c"), ("recent", ""))
+        # the job log gets the archive's whole answer once per site, to show how old the existing copy is
+        self.assertEqual(out.getvalue().count("69 hours, 47 minutes"), 2)
+        self.assertIn("archive answered for https://x/c:", out.getvalue())
 
 
     def test_full_error_answer_goes_to_the_job_log_once(self):
