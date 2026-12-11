@@ -339,6 +339,11 @@ class Saver:
                     last = "busy"
                     continue
                 if "already" in msg or "within" in msg or "same snapshot" in msg:
+                    host = "recent:" + urlparse(url).netloc
+                    if host not in self._told:
+                        # once per site and run: the answer says how old the copy is that the archive has
+                        self._told.add(host)
+                        print(f"archive answered for {url}: {j}", flush=True)
                     return "recent", ""
                 if msg[:60] not in self._told:
                     # the log keeps 60 characters; the job log gets the whole answer once
