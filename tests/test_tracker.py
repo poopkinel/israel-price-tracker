@@ -285,8 +285,15 @@ class SaverTest(unittest.TestCase):
                  contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(s2.save("https://x/d"), ("daily-limit", ""))
         msg = {"message": "The same snapshot had been made 69 hours, 47 minutes ago. You can make new capture of this URL after 72 hours."}
-        with mock.patch.object(s.s, "post", return_value=FakeResp(msg)), mock.patch.object(s, "_throttle"):
+        out = io.StringIO()
+        with mock.patch.object(s.s, "post", return_value=FakeResp(msg)), mock.patch.object(s, "_throttle"), \
+             contextlib.redirect_stdout(out):
             self.assertEqual(s.save("https://x/c"), ("recent", ""))
+            self.assertEqual(s.save("https://x/c2"), ("recent", ""))
+            self.assertEqual(s.save("https://y/c"), ("recent", ""))
+        # the job log gets the archive's whole answer once per site, to show how old the existing copy is
+        self.assertEqual(out.getvalue().count("69 hours, 47 minutes"), 2)
+        self.assertIn("archive answered for https://x/c:", out.getvalue())
 
 
     def test_full_error_answer_goes_to_the_job_log_once(self):
@@ -754,6 +761,99 @@ class SnapshotCheckTest(unittest.TestCase):
                 got = snapshots.pick_sample(5, "2026-10-27", "2026-11-25")
                 self.assertEqual(sorted(t["product_id"] for t in got), ["1", "5"])
                 self.assertEqual(len(snapshots.pick_sample(1, "2026-10-27", "2026-11-25")), 1)
+
+    def test_newest_copy_comes_with_its_stored_size(self):
+        from checks import snapshots
+
+        class Answer:
+            status_code = 200
+
+            def __init__(self, rows):
+                self.text, self.rows = "x" if rows else "", rows
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return self.rows
+
+        class Session:
+            def __init__(self, rows):
+                self.rows, self.params = rows, None
+
+            def get(self, url, params=None, timeout=None):
+                self.params = params
+                return Answer(self.rows)
+
+        s = Session([["timestamp", "length"], ["20261101000000", "900"], ["20261208101500", "412345"]])
+        self.assertEqual(snapshots.latest_snapshot(s, "https://s/1", "2026-10-27"), ("20261208101500", 412345))
+        self.assertEqual(s.params["filter"], "statuscode:200")  # only good copies are weighed
+        self.assertEqual(snapshots.latest_snapshot(Session([]), "https://s/1", "2026-10-27"), ("", 0))
+        self.assertEqual(snapshots.latest_snapshot(Session([["timestamp", "length"], ["20261208101500", "-"]]), "u", "2026-10-27"),
+                         ("20261208101500", 0))  # a copy without a size is still a copy
+
+    def test_a_busy_archive_is_asked_again_and_a_failure_names_the_answer(self):
+        import requests
+        from checks import snapshots
+
+        class Answer:
+            def __init__(self, code):
+                self.status_code = code
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise requests.HTTPError(response=self)
+
+        class Session:
+            def __init__(self, codes):
+                self.codes, self.asked = list(codes), 0
+
+            def get(self, url, **kw):
+                self.asked += 1
+                return Answer(self.codes.pop(0))
+
+        waits = []
+        with mock.patch.object(snapshots.time, "sleep", waits.append), mock.patch.object(snapshots, "waited", 0):
+            s = Session([503, 429, 200])
+            self.assertEqual(snapshots.fetch(s, "u").status_code, 200)
+            self.assertEqual((s.asked, waits), (3, [20, 60]))
+            s = Session([503, 503, 503, 200])
+            with self.assertRaises(requests.HTTPError) as c:
+                snapshots.fetch(s, "u")
+            self.assertEqual(s.asked, 3)  # twice more, then give up
+            self.assertEqual(snapshots.failure(c.exception), "failed:HTTP 503")
+            s = Session([404, 200])
+            with self.assertRaises(requests.HTTPError) as c:
+                snapshots.fetch(s, "u")
+            self.assertEqual(s.asked, 1)  # a real "no" is not asked again
+            with mock.patch.object(snapshots, "waited", snapshots.RETRY_BUDGET):  # the run's waiting is used up
+                s = Session([503, 200])
+                with self.assertRaises(requests.HTTPError):
+                    snapshots.fetch(s, "u")
+                self.assertEqual(s.asked, 1)
+        self.assertEqual(snapshots.failure(requests.ConnectionError()), "failed:ConnectionError")
+
+    def test_weights_are_medians_per_store_heaviest_first(self):
+        from checks import snapshots
+        got = snapshots.weight_lines({"light": [2048, 4096, 1024], "heavy": [1024 * 400, 1024 * 600]})
+        self.assertEqual(got[2:], ["| heavy | 2 | 500 | 600 |", "| light | 3 | 2 | 4 |"])
+
+    def test_stores_without_a_weighed_copy_get_other_on_sale_pages(self):
+        from checks import snapshots
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            row = dict(title="", price="5.00", compare_at="9.00", on_sale="1", discount_pct="44",
+                       first_seen="2026-10-27", last_seen="2026-11-25", sale_since="2026-11-30", last_full_price_seen="")
+            for store in ("a", "b"):
+                common.write_csv(d / f"{store}.csv", [dict(row, product_id="1", url=f"https://{store}/1"),
+                                                      dict(row, product_id="2", url=f"https://{store}/2"),
+                                                      dict(row, product_id="3", url=f"https://{store}/3", on_sale="0")],
+                                 common.CURRENT_FIELDS)
+            with mock.patch.object(snapshots, "CURRENT", d), \
+                    mock.patch.object(snapshots, "load_stores", lambda: [{"id": "a"}, {"id": "b"}, {"id": "never-collected"}]):
+                got = snapshots.unweighed_pages(5, {"a"})
+                self.assertEqual(sorted(t["url"] for t in got), ["https://b/1", "https://b/2"])
+                self.assertEqual(len(snapshots.unweighed_pages(1, set())), 2)
 
 
 class CaptureCheckTest(unittest.TestCase):

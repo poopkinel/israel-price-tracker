@@ -25,7 +25,9 @@ pages fit in a day. For the saved pages of the sample the check therefore also p
 the median size of the page itself (the archive's "content_length", in KB) and the median number of
 files the capture fetched with it (images, scripts: the length of the archive's "resources" list).
 The archive does not say how many bytes those files were, so this compares stores; it is not a
-measure of the limit.
+measure of the limit. And "content_length" is not always the size of the page: on 9 Dec 2026 it was
+2 to 3 KB for five Shopify stores whose saved copies of that day were whole and showed the prices
+(210 KB for one of them on 3 Dec), and 2.7 MB for Home Center. Read small numbers with doubt.
 """
 from __future__ import annotations
 
