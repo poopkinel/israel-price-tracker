@@ -2,12 +2,32 @@
 import contextlib
 import io
 import json
+import socket
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from tracker import archive, collect, common, report
+
+# These tests are offline. A test that forgets to fake a request would otherwise ask the real
+# Wayback Machine or a store, and the code under test swallows the connection error, so nobody
+# would notice. Every attempt to connect is refused and named when the module is done.
+_connections: list[str] = []
+_real_connect = socket.socket.connect
+
+
+def setUpModule():
+    def refuse(self, address):
+        _connections.append(str(address))
+        raise OSError("the tests are offline")
+    socket.socket.connect = refuse
+
+
+def tearDownModule():
+    socket.socket.connect = _real_connect
+    if _connections:
+        raise AssertionError(f"a test tried to reach the network: {sorted(set(_connections))}")
 
 
 class FakeResp:
@@ -259,7 +279,8 @@ class MergeLogsTest(unittest.TestCase):
 
 
 class SaverTest(unittest.TestCase):
-    def test_authed_responses(self):
+    @mock.patch.object(archive.Saver, "_wait_capacity")  # asks the archive for the account's status; tested below
+    def test_authed_responses(self, _capacity):
         with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
             s = archive.Saver()
         seq = [FakeResp({"message": "You have already reached the limit of active sessions"}),
