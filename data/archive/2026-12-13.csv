@@ -1975,3 +1975,16 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-13,homecenter,8300633456887,https://www.homecenter.co.il/products/1708852024804,2026-10-27,submitted,spn2-5bd8c7f0b986b2359ac866e1e2baab2d7bdbdd31,2026-12-13T17:39:03
 2026-12-13,homecenter,8300633522423,https://www.homecenter.co.il/products/1708852024805,2026-10-27,submitted,spn2-a554c66ba2ec7db570efc901f3d8f63af42a45d3,2026-12-13T17:39:04
 2026-12-13,homecenter,8300633784567,https://www.homecenter.co.il/products/1708852024813,2026-10-27,submitted,spn2-96e4817a876e28cef7238b4524bec42293abe27d,2026-12-13T17:39:04
+2026-12-13,homecenter,8309639151863,https://www.homecenter.co.il/products/1112050408,2026-10-27,submitted,spn2-7773b0476ad9ddccbd6ce018827a6e7d5de88970,2026-12-13T17:40:02
+2026-12-13,homecenter,8335147696375,https://www.homecenter.co.il/products/1710324457054,2026-10-27,submitted,spn2-2d5108b2eba5c2bd70ee5d8e7cf7302ec30c3672,2026-12-13T17:43:43
+2026-12-13,homecenter,8309741650167,https://www.homecenter.co.il/products/8560309538,2026-10-27,submitted,spn2-a956048cf908f43c19448e1f0cdf97c710c78036,2026-12-13T17:43:43
+2026-12-13,homecenter,8309639184631,https://www.homecenter.co.il/products/1112050409,2026-10-27,submitted,spn2-d41193de1b5ea41f4183adc5eb702b0e81367569,2026-12-13T17:43:43
+2026-12-13,homecenter,8350283530487,https://www.homecenter.co.il/products/1669888220817,2026-10-27,submitted,spn2-a03a90b7f8382af9e29f5a242c2bd26d391195fe,2026-12-13T17:44:02
+2026-12-13,homecenter,8350281138423,https://www.homecenter.co.il/products/1658380979493,2026-10-27,submitted,spn2-4b885ec320e69f8092fdc60c13ad91477daabf3a,2026-12-13T17:44:03
+2026-12-13,homecenter,8309774844151,https://www.homecenter.co.il/products/2223005026,2026-10-27,submitted,spn2-10bfd56f48ca28f253ee67f9fc731daad1cbe769,2026-12-13T17:44:03
+2026-12-13,homecenter,8350283759863,https://www.homecenter.co.il/products/1669888220836,2026-10-27,submitted,spn2-b59cf19e1bff4d983c452effd90502b985c1e359,2026-12-13T17:45:04
+2026-12-13,homecenter,8345945506039,https://www.homecenter.co.il/products/1686571319030,2026-10-27,submitted,spn2-b3566d351daad1d4964e5f09a6925756adc2c713,2026-12-13T17:45:04
+2026-12-13,homecenter,8350283661559,https://www.homecenter.co.il/products/1669888220822,2026-10-27,submitted,spn2-bb3d25e381aea07431454301581b9b2c4f248a2c,2026-12-13T17:45:04
+2026-12-13,homecenter,8350284054775,https://www.homecenter.co.il/products/1669888220852,2026-10-27,error:ConnectTimeout,,2026-12-13T17:52:34
+2026-12-13,homecenter,8350284120311,https://www.homecenter.co.il/products/1669888220858,2026-10-27,error:ConnectionError,,2026-12-13T17:53:03
+2026-12-13,homecenter,8350289592567,https://www.homecenter.co.il/products/1669888220839,2026-10-27,error:ConnectionError,,2026-12-13T17:53:41
