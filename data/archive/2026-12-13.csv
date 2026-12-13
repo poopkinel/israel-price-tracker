@@ -2025,3 +2025,7 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-13,homecenter,8371514999031,https://www.homecenter.co.il/products/חבילת-צביעה-בסיסית-לחדר-צבע-טמבור,2026-10-27,error:ConnectTimeout,,2026-12-13T18:18:33
 2026-12-13,homecenter,8375247700215,https://www.homecenter.co.il/products/1718026246121,2026-10-27,error:ConnectionError,,2026-12-13T18:22:07
 2026-12-13,homecenter,8375248453879,https://www.homecenter.co.il/products/1718026246136,2026-10-27,error:ConnectionError,,2026-12-13T18:22:41
+2026-12-13,homecenter,8375248781559,https://www.homecenter.co.il/products/1718026246143,2026-10-27,error:ConnectTimeout,,2026-12-13T18:24:47
+2026-12-13,homecenter,8377328369911,https://www.homecenter.co.il/products/1709469454085,2026-10-27,error:ConnectTimeout,,2026-12-13T18:24:53
+2026-12-13,homecenter,8375248519415,https://www.homecenter.co.il/products/1718026246137,2026-10-27,error:ConnectTimeout,,2026-12-13T18:26:57
+2026-12-13,homecenter,8377341313271,https://www.homecenter.co.il/products/סט-שולחן-מלבני-אפור-כהה-90-150-סמ-ניו-יורק-4-כסאות-הוואנה-אפור,2026-10-27,error:ConnectTimeout,,2026-12-13T18:30:38
