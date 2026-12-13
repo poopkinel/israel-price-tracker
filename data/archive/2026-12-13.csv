@@ -2018,3 +2018,10 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-13,homecenter,8375247601911,https://www.homecenter.co.il/products/1718026246119,2026-10-27,submitted,spn2-3ce1ee1184da88a2519fad143e6047eab6d86b01,2026-12-13T18:09:07
 2026-12-13,homecenter,8375247405303,https://www.homecenter.co.il/products/1718026246116,2026-10-27,submitted,spn2-0bdd1737fe5f85ad52c4984b180626c2b7abf7b9,2026-12-13T18:09:07
 2026-12-13,homecenter,8375247667447,https://www.homecenter.co.il/products/1718026246120,2026-10-27,submitted,spn2-8e0dc1be5cfec4592c32233a56e3b8bc16f47db9,2026-12-13T18:09:07
+2026-12-13,homecenter,8373616804087,https://www.homecenter.co.il/products/פח-ומברשת-ניו-יורק-זהב,2026-10-27,submitted,spn2-63e14aad381d3dfa7997be8b80925acfd034e63c,2026-12-13T18:11:41
+2026-12-13,homecenter,8375248126199,https://www.homecenter.co.il/products/1718026246131,2026-10-27,submitted,spn2-9547ca539c7d73f1c74fefa9be3deb60061c7639,2026-12-13T18:11:41
+2026-12-13,homecenter,8375247929591,https://www.homecenter.co.il/products/1718026246127,2026-10-27,submitted,spn2-0f2068158c79f8970b7532935791b26a17ad11e4,2026-12-13T18:11:42
+2026-12-13,homecenter,8371561398519,https://www.homecenter.co.il/products/ערכת-ניקיון-3,2026-10-27,rate-limited,,2026-12-13T18:11:58
+2026-12-13,homecenter,8371514999031,https://www.homecenter.co.il/products/חבילת-צביעה-בסיסית-לחדר-צבע-טמבור,2026-10-27,error:ConnectTimeout,,2026-12-13T18:18:33
+2026-12-13,homecenter,8375247700215,https://www.homecenter.co.il/products/1718026246121,2026-10-27,error:ConnectionError,,2026-12-13T18:22:07
+2026-12-13,homecenter,8375248453879,https://www.homecenter.co.il/products/1718026246136,2026-10-27,error:ConnectionError,,2026-12-13T18:22:41
