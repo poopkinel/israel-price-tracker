@@ -2,7 +2,9 @@ name: check archived snapshots
 
 # Manual only, no schedule. Looks up a small fixed sample of long-discounted product pages in the
 # Wayback Machine and prints, in the job summary, whether the prices in our data appear on the saved
-# page. Reads web.archive.org only (never the stores) and writes nothing to the repository.
+# page. With "full_price_days" it looks instead for copies, made by anyone, from days on which a
+# discount was switched off. Reads web.archive.org only (never the stores) and writes nothing to the
+# repository.
 
 on:
   workflow_dispatch:
@@ -11,6 +13,10 @@ on:
         description: "Pages to check per store"
         required: false
         default: "4"
+      full_price_days:
+        description: "Instead: look for copies from days at full price, e.g. foxhome 2026-12-02 2026-12-06; betili 2026-12-01 2026-12-03"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -27,4 +33,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python -m checks.snapshots ${{ github.event.inputs.per_store || '4' }}
+      - env:
+          PER_STORE: ${{ github.event.inputs.per_store || '4' }}
+          FULL_PRICE_DAYS: ${{ github.event.inputs.full_price_days }}
+        run: |
+          set -f
+          if [ -n "$FULL_PRICE_DAYS" ]; then
+            python -m checks.snapshots break $FULL_PRICE_DAYS
+          else
+            python -m checks.snapshots "$PER_STORE"
+          fi

@@ -25,6 +25,19 @@ def _f(x) -> float | None:
         return None
 
 
+def _json(r):
+    """The response's JSON, or an error that says what the store sent instead (for the run log)."""
+    try:
+        return r.json()
+    except ValueError:
+        headers = getattr(r, "headers", None) or {}
+        body = " ".join((getattr(r, "text", "") or "").split())
+        raise RuntimeError(
+            f"not JSON: HTTP {getattr(r, 'status_code', '?')}, "
+            f"{headers.get('Content-Type', 'no content type')}, {len(body)} characters: {body[:150]!r}"
+        ) from None
+
+
 # ---------------------------------------------------------------- fetchers
 def fetch_shopify(http: Http, base: str) -> list[dict]:
     out = []
@@ -34,7 +47,7 @@ def fetch_shopify(http: Http, base: str) -> list[dict]:
     for page in range(1, MAX_PAGES + 1):
         r = http.get(f"{base}/products.json?limit=250&page={page}")
         r.raise_for_status()
-        prods = r.json().get("products", [])
+        prods = _json(r).get("products", [])
         if not prods:
             break
         for p in prods:
@@ -62,7 +75,7 @@ def fetch_woocommerce(http: Http, base: str) -> list[dict]:
         if r.status_code == 400 and page > 1:  # past the last page
             break
         r.raise_for_status()
-        prods = r.json()
+        prods = _json(r)
         if not prods:
             break
         for p in prods:
@@ -98,7 +111,7 @@ def fetch_magento(http: Http, base: str) -> list[dict]:
     while page <= min(total, MAX_PAGES):
         r = http.post(url, json={"query": MAGENTO_Q % (page, suffix_field)})
         r.raise_for_status()
-        j = r.json()
+        j = _json(r)
         if j.get("errors") and suffix_field:
             suffix_field = ""  # older Magento without url_suffix
             continue

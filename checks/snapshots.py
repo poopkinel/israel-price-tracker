@@ -18,6 +18,21 @@ How to read the result
 A number is searched as text in the page source, in the usual ways of writing it (1,299 / 1299.00 /
 129900 agorot). A match is evidence, not proof: short prices can also belong to another product on
 the same page. The context printed next to each "before" match is there for a human to judge.
+
+A second mode looks for copies from days on which, by our data, a discount was switched off and the
+full price charged (the days between a bulk end and a bulk restart):
+    python -m checks.snapshots break <store> <first day> <last day> [; <store> <first> <last> ...] [pages]
+It takes every product that was on sale before the first day and at full price on every day of the
+range, asks the archive's index once per store for all copies of the store's pages made in those
+days by anyone, and reads up to [pages] of the copies found (default 20):
+  full     the full price of that day is on the saved page and the earlier sale price is not
+  sale     the earlier sale price is on the saved page next to a currency sign or a price label:
+           at that moment the page still (or again) showed the discount
+  neither  neither number is on the page
+  A "?" marks a weaker reading: the number found is not next to a currency sign or a price label.
+A copy made on the first or last day of the range can be from before or after the store's change
+that day (the collection sees each store once a day); copies from the days in between are the
+clear ones. The time of each copy is printed (UTC).
 """
 from __future__ import annotations
 
@@ -28,6 +43,7 @@ import re
 import statistics
 import sys
 import time
+from urllib.parse import unquote, urlparse
 
 import requests
 
@@ -192,7 +208,169 @@ def why_none(session, t: dict) -> str:
     return "; ".join(out)
 
 
+# ---------------------------------------------------------------- days at full price
+def on_sale(row: dict) -> bool:
+    """The same rule as the collector's: a "before" price more than 1% above the price."""
+    try:
+        return float(row["compare_at"]) > float(row["price"]) * 1.01
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def full_price_periods(history: list[dict], first: str, last: str) -> dict[str, dict]:
+    """Products that were on sale just before `first` and at full price on every day from `first`
+    to `last`, by the history rows (one row per change, in date order).
+
+    product id -> {"sale": the sale price before, "before": its "before" price,
+                   "back": the day the discount came back, or ""}."""
+    rows_of: dict[str, list[dict]] = {}
+    for r in history:
+        rows_of.setdefault(r["product_id"], []).append(r)
+    out = {}
+    for pid, rows in rows_of.items():
+        earlier = [r for r in rows if r["date"] < first]
+        inside = [r for r in rows if first <= r["date"] <= last]
+        later = [r for r in rows if r["date"] > last]
+        if not earlier or not on_sale(earlier[-1]):
+            continue
+        if not inside or inside[0]["date"] != first or any(on_sale(r) for r in inside):
+            continue
+        back = later[0]["date"] if later and on_sale(later[0]) else ""
+        out[pid] = {"sale": earlier[-1]["price"], "before": earlier[-1]["compare_at"], "back": back}
+    return out
+
+
+def url_key(url: str) -> str:
+    """A page address reduced to what identifies the page, so that our address and the archive's
+    spelling of it compare equal: no scheme, no www, no port, no query, no trailing slash."""
+    u = urlparse(unquote(url.strip()) if "://" in url else "http://" + unquote(url.strip()))
+    host = (u.hostname or "").lower()
+    return (host[4:] if host.startswith("www.") else host) + u.path.rstrip("/").lower()
+
+
+def store_prefix(store: dict) -> str:
+    """The address all product pages of the store start with, for one index lookup per store."""
+    host = urlparse(store["base"]).netloc
+    return host + ("/products/" if store["platform"] == "shopify" else "/")
+
+
+COPIES_LIMIT = 20000  # rows asked from the index in one lookup
+
+
+def copies_between(session, prefix: str, first: str, last: str) -> tuple[dict[str, list[tuple[str, str]]], bool]:
+    """Every good copy of a page under `prefix` made from `first` to `last` (UTC days) by anyone:
+    ({url_key: [(timestamp, address as the archive spells it), ...] oldest first}, whether the
+    index cut the answer short)."""
+    r = fetch(session, CDX, params={"url": prefix, "matchType": "prefix", "output": "json", "fl": "timestamp,original",
+                                    "from": first.replace("-", ""), "to": last.replace("-", ""),
+                                    "filter": "statuscode:200", "limit": str(COPIES_LIMIT)}, timeout=120)
+    rows = r.json()[1:] if r.text.strip() else []
+    out: dict[str, list[tuple[str, str]]] = {}
+    for ts, original in rows:
+        out.setdefault(url_key(original), []).append((ts, original))
+    for v in out.values():
+        v.sort()
+    return out, len(rows) >= COPIES_LIMIT
+
+
+def middle_copy(copies: list[tuple[str, str]], first: str, last: str) -> tuple[str, str]:
+    """The copy made nearest the middle of the range: the least likely to be from before the
+    store's change on the first day or after its change on the last."""
+    day = lambda d: dt.datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc)
+    mid = day(first) + (day(last) + dt.timedelta(days=1) - day(first)) / 2
+    at = lambda ts: dt.datetime.strptime(ts, "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
+    return min(copies, key=lambda c: abs(at(c[0]) - mid))
+
+
+def break_verdict(html: str, full: str, sale: str) -> tuple[str, str]:
+    """('full' | 'full?' | 'sale' | 'sale?' | 'neither', the place the deciding number appears)."""
+    (f, f_strong), (s, s_strong) = find_number(html, full), find_number(html, sale)
+    if s and s_strong:
+        return "sale", s
+    if f:
+        return "full" + ("" if f_strong and not s else "?"), f
+    return ("sale?", s) if s else ("neither", "")
+
+
+def parse_periods(args: list[str]) -> tuple[list[tuple[str, str, str]], int]:
+    """(['foxhome', '2026-12-02', '2026-12-06;', 'betili', ...] and an optional last number)
+    -> ([(store, first day, last day), ...], pages to read per period)."""
+    pages = 20
+    if args and args[-1].isdigit():
+        pages, args = int(args[-1]), args[:-1]
+    periods = []
+    for part in " ".join(args).split(";"):
+        words = part.split()
+        if not words:
+            continue
+        if len(words) != 3 or not all(re.fullmatch(r"\d{4}-\d\d-\d\d", w) for w in words[1:]) or words[1] > words[2]:
+            raise SystemExit(f"cannot read {part.strip()!r}: expected <store> <first day> <last day>")
+        periods.append((words[0], words[1], words[2]))
+    if not periods:
+        raise SystemExit("no period given: break <store> <first day> <last day> [; ...] [pages]")
+    return periods, pages
+
+
+def break_main(args: list[str]) -> int:
+    periods, pages = parse_periods(args)
+    stores = {s["id"]: s for s in load_stores()}
+    s = requests.Session()
+    s.headers["User-Agent"] = USER_AGENT
+    text = ["## Copies from days at full price", ""]
+    for store, first, last in periods:
+        if store not in stores:
+            raise SystemExit(f"unknown store {store!r}")
+        history = read_csv(HISTORY / f"{store}.csv")
+        products = full_price_periods(history, first, last)
+        urls = {r["product_id"]: r["url"] for r in read_csv(CURRENT / f"{store}.csv") if r.get("url")}
+        back = sum(1 for p in products.values() if p["back"])
+        head = f"{store}, {first} to {last}: {len(products)} products at full price on every one of these days after a discount ({back} discounted again later)"
+        try:
+            copies, cut = copies_between(s, store_prefix(stores[store]), first, last)
+        except (requests.RequestException, ValueError) as e:
+            text += [f"### {head}", "", f"The archive's index did not answer ({failure(e)}); nothing is known for this period.", ""]
+            print("\n".join(text[-4:]), flush=True)
+            time.sleep(DELAY)
+            continue
+        time.sleep(DELAY)
+        found = sorted((pid for pid in products if url_key(urls.get(pid, "")) in copies),
+                       key=lambda pid: hashlib.md5(urls[pid].encode()).hexdigest())
+        block = [f"### {head}", "",
+                 f"The archive holds copies of {len(copies)} of the store's pages from these days"
+                 + (" (the index cut its answer short, so there may be more)" if cut else "")
+                 + f"; {len(found)} of them are pages of these products. Reading {min(pages, len(found))}.", ""]
+        print("\n".join(block), flush=True)
+        rows, totals = [], {}
+        for pid in found[:pages]:
+            ts, original = middle_copy(copies[url_key(urls[pid])], first, last)
+            day = dt.datetime.strptime(ts, "%Y%m%d%H%M%S").date().isoformat()
+            full = price_on(history, pid, day)[0]
+            try:
+                page = fetch(s, f"https://web.archive.org/web/{ts}id_/{original}", timeout=90)
+                res, ctx = break_verdict(page.text, full, products[pid]["sale"])
+            except (requests.RequestException, ValueError) as e:
+                res, ctx = failure(e), ""
+            time.sleep(DELAY)
+            totals[res.split(":")[0]] = totals.get(res.split(":")[0], 0) + 1
+            n = len(copies[url_key(urls[pid])])
+            line = (f"| {urls[pid]} | {ts[:8]} {ts[8:10]}:{ts[10:12]} | {n} | {full} | {products[pid]['sale']} | {products[pid]['back']} | {res} | {ctx.replace('|', '/')[:200]} |")
+            print(line, flush=True)
+            rows.append(line)
+        if rows:
+            block += ["| page | copy made (UTC) | copies in these days | full price in the data | sale price before | discount back on | result | where the number appears |",
+                      "|---|---|---|---|---|---|---|---|"] + rows + [""]
+        summary = "Result: " + (", ".join(f"{k} {v}" for k, v in sorted(totals.items())) or "no copy to read") + "."
+        print(summary, flush=True)
+        text += block + [summary, ""]
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write("\n".join(text) + "\n")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if argv and argv[0] == "break":
+        return break_main(argv[1:])
     per_store = int(argv[0]) if argv else 4
     days = sorted(f.stem for f in RUNS.glob("*.json"))  # the days a collection ran
     first_day = days[0]

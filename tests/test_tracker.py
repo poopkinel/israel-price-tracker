@@ -2,12 +2,32 @@
 import contextlib
 import io
 import json
+import socket
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from tracker import archive, collect, common, report
+
+# These tests are offline. A test that forgets to fake a request would otherwise ask the real
+# Wayback Machine or a store, and the code under test swallows the connection error, so nobody
+# would notice. Every attempt to connect is refused and named when the module is done.
+_connections: list[str] = []
+_real_connect = socket.socket.connect
+
+
+def setUpModule():
+    def refuse(self, address):
+        _connections.append(str(address))
+        raise OSError("the tests are offline")
+    socket.socket.connect = refuse
+
+
+def tearDownModule():
+    socket.socket.connect = _real_connect
+    if _connections:
+        raise AssertionError(f"a test tried to reach the network: {sorted(set(_connections))}")
 
 
 class FakeResp:
@@ -68,6 +88,23 @@ class TrackerTest(unittest.TestCase):
         out = collect.fetch_woocommerce(http, "https://w")
         self.assertEqual(out[0]["price"], 89.9)
         self.assertEqual(out[0]["compare_at"], 129.9)
+
+    def test_answer_that_is_not_json_is_named_in_the_error(self):
+        # Nammal, 13 Dec 2026: a 200 answer that was not JSON; the run log said only "Expecting value".
+        import requests
+        r = requests.Response()
+        r.status_code = 200
+        r.headers["Content-Type"] = "text/html; charset=UTF-8"
+        r._content = "<html>\n <title>Site under   maintenance</title></html>".encode()
+        for fetch in (collect.fetch_woocommerce, collect.fetch_shopify):
+            with self.assertRaises(RuntimeError) as cm:
+                fetch(FakeHttp({"page=1": r}), "https://w")
+            msg = str(cm.exception)
+            self.assertIn("not JSON: HTTP 200, text/html; charset=UTF-8", msg)
+            self.assertIn("<title>Site under maintenance</title>", msg)
+        with self.assertRaises(RuntimeError) as cm:
+            collect.fetch_magento(FakeHttp({"graphql": lambda q: r}), "https://m")
+        self.assertIn("not JSON: HTTP 200", str(cm.exception))
 
     def test_magento_fetch_with_suffix_fallback(self):
         calls = []
@@ -209,6 +246,16 @@ class TodaysTargetsTest(unittest.TestCase):
         self.write("b", [self.row("3", self.url("b", 3), sale_since="2026-11-05")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["2", "3", "1"])
 
+    def test_same_age_discounts_are_spread_over_stores(self):
+        # many pages each, all discounted since the same day: the first store must not come entirely first
+        for st in ("a", "b"):
+            self.write(st, [self.row(f"{st}{k}", self.url(st, 1000 + k), sale_since="2026-10-27") for k in range(40)])
+        order = [t["store"] for t in archive.todays_targets(self.DAY)]
+        self.assertEqual(len(order), 80)
+        self.assertGreater(order[:40].count("b"), 10)
+        self.assertGreater(order[:40].count("a"), 10)
+        self.assertEqual(order, [t["store"] for t in archive.todays_targets(self.DAY)])  # same order every run
+
     def test_a_run_before_the_days_collection_finds_pages_due(self):
         # a night run starts before the day's collection, so the products were last seen the day before
         self.write("a", [self.row("1", self.url("a", 1), last_seen="2026-11-23")])
@@ -259,7 +306,8 @@ class MergeLogsTest(unittest.TestCase):
 
 
 class SaverTest(unittest.TestCase):
-    def test_authed_responses(self):
+    @mock.patch.object(archive.Saver, "_wait_capacity")  # asks the archive for the account's status; tested below
+    def test_authed_responses(self, _capacity):
         with mock.patch.dict("os.environ", {"IA_ACCESS_KEY": "a", "IA_SECRET_KEY": "b"}):
             s = archive.Saver()
         seq = [FakeResp({"message": "You have already reached the limit of active sessions"}),
@@ -854,6 +902,86 @@ class SnapshotCheckTest(unittest.TestCase):
                 got = snapshots.unweighed_pages(5, {"a"})
                 self.assertEqual(sorted(t["url"] for t in got), ["https://b/1", "https://b/2"])
                 self.assertEqual(len(snapshots.unweighed_pages(1, set())), 2)
+
+
+class FullPriceDaysTest(unittest.TestCase):
+    """checks/snapshots.py, mode "break": copies from days between a bulk end and a restart."""
+
+    H = lambda self, *rows: [dict(zip(("date", "product_id", "price", "compare_at"), r)) for r in rows]
+
+    def test_only_products_at_full_price_on_every_day_of_the_range_are_taken(self):
+        from checks import snapshots
+        hist = self.H(
+            ("2026-10-27", "back", "80.00", "100.00"), ("2026-12-02", "back", "100.00", ""), ("2026-12-07", "back", "80.00", "100.00"),
+            ("2026-10-27", "gone", "80.00", "100.00"), ("2026-12-02", "gone", "100.00", "100.00"),
+            ("2026-10-27", "late", "80.00", "100.00"), ("2026-12-03", "late", "100.00", ""),      # still on sale on the first day
+            ("2026-10-27", "early", "80.00", "100.00"), ("2026-12-02", "early", "100.00", ""), ("2026-12-05", "early", "70.00", "100.00"),
+            ("2026-10-27", "never", "100.00", ""), ("2026-12-02", "never", "110.00", ""),         # was not on sale before
+            ("2026-12-02", "new", "100.00", ""),                                                  # first seen in the range
+        )
+        got = snapshots.full_price_periods(hist, "2026-12-02", "2026-12-06")
+        self.assertEqual(got, {"back": {"sale": "80.00", "before": "100.00", "back": "2026-12-07"},
+                               "gone": {"sale": "80.00", "before": "100.00", "back": ""}})
+
+    def test_our_address_and_the_archives_spelling_of_it_compare_equal(self):
+        from checks import snapshots
+        ours = "https://www.fox.co.il/products/גרביון-1"
+        for theirs in ("http://fox.co.il:80/products/%D7%92%D7%A8%D7%91%D7%99%D7%95%D7%9F-1/?variant=3",
+                       "https://WWW.FOX.co.il/products/גרביון-1#x", "fox.co.il/products/גרביון-1"):
+            self.assertEqual(snapshots.url_key(theirs), snapshots.url_key(ours), theirs)
+        self.assertNotEqual(snapshots.url_key("https://fox.co.il/products/גרביון-12"), snapshots.url_key(ours))
+        self.assertEqual(snapshots.store_prefix({"platform": "shopify", "base": "https://www.fox.co.il"}), "www.fox.co.il/products/")
+        self.assertEqual(snapshots.store_prefix({"platform": "magento", "base": "https://www.betili-shop.com"}), "www.betili-shop.com/")
+
+    def test_the_copy_nearest_the_middle_of_the_range_is_read(self):
+        from checks import snapshots
+        copies = [("20261202031500", "a"), ("20261204120000", "b"), ("20261206230000", "c")]
+        self.assertEqual(snapshots.middle_copy(copies, "2026-12-02", "2026-12-06"), ("20261204120000", "b"))
+        self.assertEqual(snapshots.middle_copy(copies[:1], "2026-12-02", "2026-12-06"), copies[0])
+
+    def test_verdict_for_a_copy_from_a_day_at_full_price(self):
+        from checks import snapshots
+        v = lambda html: snapshots.break_verdict(html, "100.00", "80.00")[0]
+        self.assertEqual(v('<span class="price">₪100.00</span>'), "full")
+        self.assertEqual(v('<s>₪100.00</s> <b>₪80.00</b>'), "sale")
+        self.assertEqual(v('<span class="price">₪100.00</span>' + " " * 80 + "margin: 80;"), "full?")
+        self.assertEqual(v("x 100 y"), "full?")
+        self.assertEqual(v("margin: 80;"), "sale?")
+        self.assertEqual(v("<html></html>"), "neither")
+
+    def test_periods_are_read_from_the_command_line(self):
+        from checks import snapshots
+        self.assertEqual(snapshots.parse_periods("foxhome 2026-12-02 2026-12-06; betili 2026-12-01 2026-12-03 5".split()),
+                         ([("foxhome", "2026-12-02", "2026-12-06"), ("betili", "2026-12-01", "2026-12-03")], 5))
+        self.assertEqual(snapshots.parse_periods(["fox", "2026-11-08", "2026-11-15"]), ([("fox", "2026-11-08", "2026-11-15")], 20))
+        for bad in (["fox", "2026-11-08"], ["fox", "2026-11-15", "2026-11-08"], ["fox", "8.11", "15.11"], []):
+            with self.assertRaises(SystemExit):
+                snapshots.parse_periods(bad)
+
+    def test_copies_made_by_anyone_are_found_with_one_index_lookup_per_store(self):
+        from checks import snapshots
+        asked = []
+
+        class R:
+            status_code, text = 200, "x"
+            def __init__(self, rows): self.rows = rows
+            def json(self): return self.rows
+            def raise_for_status(self): pass
+
+        class S:
+            def get(self, url, **kw):
+                asked.append(kw["params"])
+                return R([["timestamp", "original"],
+                          ["20261204101010", "https://www.foxhome.co.il/products/a?variant=1"],
+                          ["20261203101010", "http://foxhome.co.il/products/a"],
+                          ["20261204101010", "https://www.foxhome.co.il/products/b"]])
+        copies, cut = snapshots.copies_between(S(), "www.foxhome.co.il/products/", "2026-12-02", "2026-12-06")
+        self.assertEqual(len(asked), 1)
+        self.assertEqual((asked[0]["matchType"], asked[0]["from"], asked[0]["to"], asked[0]["filter"]),
+                         ("prefix", "20261202", "20261206", "statuscode:200"))
+        self.assertEqual([ts for ts, _ in copies["foxhome.co.il/products/a"]], ["20261203101010", "20261204101010"])
+        self.assertEqual(len(copies["foxhome.co.il/products/b"]), 1)
+        self.assertFalse(cut)
 
 
 class CaptureCheckTest(unittest.TestCase):
