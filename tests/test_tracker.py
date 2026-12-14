@@ -246,6 +246,16 @@ class TodaysTargetsTest(unittest.TestCase):
         self.write("b", [self.row("3", self.url("b", 3), sale_since="2026-11-05")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["2", "3", "1"])
 
+    def test_same_age_discounts_are_spread_over_stores(self):
+        # many pages each, all discounted since the same day: the first store must not come entirely first
+        for st in ("a", "b"):
+            self.write(st, [self.row(f"{st}{k}", self.url(st, 1000 + k), sale_since="2026-10-27") for k in range(40)])
+        order = [t["store"] for t in archive.todays_targets(self.DAY)]
+        self.assertEqual(len(order), 80)
+        self.assertGreater(order[:40].count("b"), 10)
+        self.assertGreater(order[:40].count("a"), 10)
+        self.assertEqual(order, [t["store"] for t in archive.todays_targets(self.DAY)])  # same order every run
+
     def test_a_run_before_the_days_collection_finds_pages_due(self):
         # a night run starts before the day's collection, so the products were last seen the day before
         self.write("a", [self.row("1", self.url("a", 1), last_seen="2026-11-23")])
