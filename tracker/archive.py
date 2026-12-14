@@ -146,7 +146,9 @@ def todays_targets(day: str) -> list[dict]:
                 out.append(t)
             elif r["product_id"] in ended:
                 ended_out.append((ended[r["product_id"]], dict(t, sale_since="")))
-    out.sort(key=lambda r: r["sale_since"] or "9999")
+    # longest discounts first; among discounts of the same age, a fixed shuffle (by URL hash) so that
+    # every store gets its share instead of the stores listed first in stores.json taking all of it
+    out.sort(key=lambda r: (r["sale_since"] or "9999", hashlib.md5(r["url"].encode()).hexdigest()[8:]))
     ended_out.sort(key=lambda e: e[0])
     return [t for _, t in ended_out] + out
 
