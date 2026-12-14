@@ -871,6 +871,86 @@ class SnapshotCheckTest(unittest.TestCase):
                 self.assertEqual(len(snapshots.unweighed_pages(1, set())), 2)
 
 
+class FullPriceDaysTest(unittest.TestCase):
+    """checks/snapshots.py, mode "break": copies from days between a bulk end and a restart."""
+
+    H = lambda self, *rows: [dict(zip(("date", "product_id", "price", "compare_at"), r)) for r in rows]
+
+    def test_only_products_at_full_price_on_every_day_of_the_range_are_taken(self):
+        from checks import snapshots
+        hist = self.H(
+            ("2026-10-27", "back", "80.00", "100.00"), ("2026-12-02", "back", "100.00", ""), ("2026-12-07", "back", "80.00", "100.00"),
+            ("2026-10-27", "gone", "80.00", "100.00"), ("2026-12-02", "gone", "100.00", "100.00"),
+            ("2026-10-27", "late", "80.00", "100.00"), ("2026-12-03", "late", "100.00", ""),      # still on sale on the first day
+            ("2026-10-27", "early", "80.00", "100.00"), ("2026-12-02", "early", "100.00", ""), ("2026-12-05", "early", "70.00", "100.00"),
+            ("2026-10-27", "never", "100.00", ""), ("2026-12-02", "never", "110.00", ""),         # was not on sale before
+            ("2026-12-02", "new", "100.00", ""),                                                  # first seen in the range
+        )
+        got = snapshots.full_price_periods(hist, "2026-12-02", "2026-12-06")
+        self.assertEqual(got, {"back": {"sale": "80.00", "before": "100.00", "back": "2026-12-07"},
+                               "gone": {"sale": "80.00", "before": "100.00", "back": ""}})
+
+    def test_our_address_and_the_archives_spelling_of_it_compare_equal(self):
+        from checks import snapshots
+        ours = "https://www.fox.co.il/products/גרביון-1"
+        for theirs in ("http://fox.co.il:80/products/%D7%92%D7%A8%D7%91%D7%99%D7%95%D7%9F-1/?variant=3",
+                       "https://WWW.FOX.co.il/products/גרביון-1#x", "fox.co.il/products/גרביון-1"):
+            self.assertEqual(snapshots.url_key(theirs), snapshots.url_key(ours), theirs)
+        self.assertNotEqual(snapshots.url_key("https://fox.co.il/products/גרביון-12"), snapshots.url_key(ours))
+        self.assertEqual(snapshots.store_prefix({"platform": "shopify", "base": "https://www.fox.co.il"}), "www.fox.co.il/products/")
+        self.assertEqual(snapshots.store_prefix({"platform": "magento", "base": "https://www.betili-shop.com"}), "www.betili-shop.com/")
+
+    def test_the_copy_nearest_the_middle_of_the_range_is_read(self):
+        from checks import snapshots
+        copies = [("20261202031500", "a"), ("20261204120000", "b"), ("20261206230000", "c")]
+        self.assertEqual(snapshots.middle_copy(copies, "2026-12-02", "2026-12-06"), ("20261204120000", "b"))
+        self.assertEqual(snapshots.middle_copy(copies[:1], "2026-12-02", "2026-12-06"), copies[0])
+
+    def test_verdict_for_a_copy_from_a_day_at_full_price(self):
+        from checks import snapshots
+        v = lambda html: snapshots.break_verdict(html, "100.00", "80.00")[0]
+        self.assertEqual(v('<span class="price">₪100.00</span>'), "full")
+        self.assertEqual(v('<s>₪100.00</s> <b>₪80.00</b>'), "sale")
+        self.assertEqual(v('<span class="price">₪100.00</span>' + " " * 80 + "margin: 80;"), "full?")
+        self.assertEqual(v("x 100 y"), "full?")
+        self.assertEqual(v("margin: 80;"), "sale?")
+        self.assertEqual(v("<html></html>"), "neither")
+
+    def test_periods_are_read_from_the_command_line(self):
+        from checks import snapshots
+        self.assertEqual(snapshots.parse_periods("foxhome 2026-12-02 2026-12-06; betili 2026-12-01 2026-12-03 5".split()),
+                         ([("foxhome", "2026-12-02", "2026-12-06"), ("betili", "2026-12-01", "2026-12-03")], 5))
+        self.assertEqual(snapshots.parse_periods(["fox", "2026-11-08", "2026-11-15"]), ([("fox", "2026-11-08", "2026-11-15")], 20))
+        for bad in (["fox", "2026-11-08"], ["fox", "2026-11-15", "2026-11-08"], ["fox", "8.11", "15.11"], []):
+            with self.assertRaises(SystemExit):
+                snapshots.parse_periods(bad)
+
+    def test_copies_made_by_anyone_are_found_with_one_index_lookup_per_store(self):
+        from checks import snapshots
+        asked = []
+
+        class R:
+            status_code, text = 200, "x"
+            def __init__(self, rows): self.rows = rows
+            def json(self): return self.rows
+            def raise_for_status(self): pass
+
+        class S:
+            def get(self, url, **kw):
+                asked.append(kw["params"])
+                return R([["timestamp", "original"],
+                          ["20261204101010", "https://www.foxhome.co.il/products/a?variant=1"],
+                          ["20261203101010", "http://foxhome.co.il/products/a"],
+                          ["20261204101010", "https://www.foxhome.co.il/products/b"]])
+        copies, cut = snapshots.copies_between(S(), "www.foxhome.co.il/products/", "2026-12-02", "2026-12-06")
+        self.assertEqual(len(asked), 1)
+        self.assertEqual((asked[0]["matchType"], asked[0]["from"], asked[0]["to"], asked[0]["filter"]),
+                         ("prefix", "20261202", "20261206", "statuscode:200"))
+        self.assertEqual([ts for ts, _ in copies["foxhome.co.il/products/a"]], ["20261203101010", "20261204101010"])
+        self.assertEqual(len(copies["foxhome.co.il/products/b"]), 1)
+        self.assertFalse(cut)
+
+
 class CaptureCheckTest(unittest.TestCase):
     """checks/captures.py: the parts that need no network."""
 
