@@ -89,6 +89,23 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(out[0]["price"], 89.9)
         self.assertEqual(out[0]["compare_at"], 129.9)
 
+    def test_answer_that_is_not_json_is_named_in_the_error(self):
+        # Nammal, 13 Dec 2026: a 200 answer that was not JSON; the run log said only "Expecting value".
+        import requests
+        r = requests.Response()
+        r.status_code = 200
+        r.headers["Content-Type"] = "text/html; charset=UTF-8"
+        r._content = "<html>\n <title>Site under   maintenance</title></html>".encode()
+        for fetch in (collect.fetch_woocommerce, collect.fetch_shopify):
+            with self.assertRaises(RuntimeError) as cm:
+                fetch(FakeHttp({"page=1": r}), "https://w")
+            msg = str(cm.exception)
+            self.assertIn("not JSON: HTTP 200, text/html; charset=UTF-8", msg)
+            self.assertIn("<title>Site under maintenance</title>", msg)
+        with self.assertRaises(RuntimeError) as cm:
+            collect.fetch_magento(FakeHttp({"graphql": lambda q: r}), "https://m")
+        self.assertIn("not JSON: HTTP 200", str(cm.exception))
+
     def test_magento_fetch_with_suffix_fallback(self):
         calls = []
 
