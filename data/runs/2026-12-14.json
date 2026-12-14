@@ -2,36 +2,36 @@
  {
   "id": "fox",
   "platform": "shopify",
-  "seen": 2848,
-  "on_sale": 2473,
-  "changes": 0,
+  "seen": 2885,
+  "on_sale": 2510,
+  "changes": 36,
   "status": "ok",
-  "seconds": 19
+  "seconds": 20
  },
  {
   "id": "megasport",
   "platform": "shopify",
-  "seen": 1671,
-  "on_sale": 780,
-  "changes": 6,
+  "seen": 1677,
+  "on_sale": 781,
+  "changes": 10,
   "status": "ok",
-  "seconds": 7
+  "seconds": 8
  },
  {
   "id": "factory54",
   "platform": "shopify",
-  "seen": 17874,
-  "on_sale": 448,
-  "changes": 1,
+  "seen": 17902,
+  "on_sale": 0,
+  "changes": 1361,
   "status": "ok",
-  "seconds": 73
+  "seconds": 83
  },
  {
   "id": "commeilfaut",
   "platform": "shopify",
   "seen": 632,
   "on_sale": 426,
-  "changes": 33,
+  "changes": 4,
   "status": "ok",
   "seconds": 4
  },
@@ -47,18 +47,18 @@
  {
   "id": "netaefrati",
   "platform": "shopify",
-  "seen": 386,
+  "seen": 387,
   "on_sale": 160,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
   "seconds": 3
  },
  {
   "id": "ronenchen",
   "platform": "shopify",
-  "seen": 850,
+  "seen": 849,
   "on_sale": 798,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
   "seconds": 4
  },
@@ -69,23 +69,23 @@
   "on_sale": 49,
   "changes": 0,
   "status": "ok",
-  "seconds": 13
+  "seconds": 12
  },
  {
   "id": "princessa",
   "platform": "woocommerce",
-  "seen": 529,
+  "seen": 530,
   "on_sale": 140,
-  "changes": 0,
+  "changes": 1,
   "status": "ok",
-  "seconds": 16
+  "seconds": 18
  },
  {
   "id": "idigital",
   "platform": "shopify",
-  "seen": 2137,
+  "seen": 2135,
   "on_sale": 0,
-  "changes": 1,
+  "changes": 0,
   "status": "ok",
   "seconds": 10
  },
@@ -103,7 +103,7 @@
   "platform": "woocommerce",
   "status": "error",
   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.cwc.co.il/wp-json/wc/store/v1/products?per_page=100&page=1",
-  "seconds": 1
+  "seconds": 0
  },
  {
   "id": "payngo",
@@ -115,18 +115,18 @@
  {
   "id": "homecenter",
   "platform": "shopify",
-  "seen": 21440,
-  "on_sale": 7244,
-  "changes": 30,
+  "seen": 21455,
+  "on_sale": 7252,
+  "changes": 12,
   "status": "ok",
-  "seconds": 97
+  "seconds": 87
  },
  {
   "id": "foxhome",
   "platform": "shopify",
   "seen": 1169,
   "on_sale": 1153,
-  "changes": 0,
+  "changes": 2,
   "status": "ok",
   "seconds": 5
  },
@@ -135,16 +135,16 @@
   "platform": "shopify",
   "seen": 6289,
   "on_sale": 0,
-  "changes": 18,
+  "changes": 1,
   "status": "ok",
   "seconds": 26
  },
  {
   "id": "nammal",
   "platform": "woocommerce",
-  "seen": 423,
-  "on_sale": 133,
-  "changes": 0,
+  "seen": 424,
+  "on_sale": 134,
+  "changes": 3,
   "status": "ok",
   "seconds": 9
  },
@@ -158,16 +158,14 @@
  {
   "id": "betili",
   "platform": "magento",
-  "seen": 5619,
-  "on_sale": 4170,
-  "changes": 1,
-  "status": "ok",
-  "seconds": 29
+  "status": "error",
+  "error": "HTTPError: 571 Server Error:  for url: https://www.betili-shop.com/graphql",
+  "seconds": 1
  },
  {
   "id": "ahava",
   "platform": "shopify",
-  "seen": 166,
+  "seen": 164,
   "on_sale": 34,
   "changes": 0,
   "status": "ok",
@@ -176,18 +174,18 @@
  {
   "id": "dealcosmetics",
   "platform": "shopify",
-  "seen": 5535,
-  "on_sale": 3509,
-  "changes": 22,
+  "seen": 5542,
+  "on_sale": 3515,
+  "changes": 6,
   "status": "ok",
-  "seconds": 23
+  "seconds": 24
  },
  {
   "id": "laline",
   "platform": "shopify",
-  "seen": 359,
+  "seen": 358,
   "on_sale": 0,
-  "changes": 0,
+  "changes": 4,
   "status": "ok",
   "seconds": 2
  },
@@ -198,7 +196,7 @@
   "on_sale": 0,
   "changes": 0,
   "status": "ok",
-  "seconds": 5
+  "seconds": 4
  },
  {
   "id": "drugstore",

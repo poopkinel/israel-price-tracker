@@ -648,7 +648,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8925179478104,Natural Maxi Mock,https://comme-il-faut.com/products/natural-maxi-mock,2690.00,2690.00,0,,2026-10-27,2026-12-14,,2026-12-14
 8925179740248,Brown V-Neck Pullover,https://comme-il-faut.com/products/brown-v-neck-pullover,2290.00,2290.00,0,,2026-10-27,2026-12-14,,2026-12-14
 8925179969624,Natural High Neck Mock,https://comme-il-faut.com/products/natural-high-neck-mock,2590.00,2590.00,0,,2026-10-27,2026-12-14,,2026-12-14
-8960787742808,LUNA Button-Up Shirt,https://comme-il-faut.com/products/wine-luna,1036.00,1295.00,1,20,2026-10-27,2026-12-14,2026-11-11,2026-11-10
+8960787742808,LUNA Button-Up Shirt,https://comme-il-faut.com/products/wine-luna,907.00,1295.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960787775576,LUNA CHECKS Sheer Check Shirt,https://comme-il-faut.com/products/checks-luna,1365.00,1950.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960787808344,JEM Pleated Jeans,https://comme-il-faut.com/products/black-pleated-denim,697.00,995.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960787873880,EMMY Five-Pocket Jeans,https://comme-il-faut.com/products/grey-emmy-pants,697.00,995.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
@@ -661,7 +661,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8960792133720,KAY Fitted Button-Front Top,https://comme-il-faut.com/products/wine-kay-t-shirt,555.00,555.00,0,,2026-10-27,2026-12-14,,2026-12-14
 8960792166488,KAY Fitted Button-Front Top,https://comme-il-faut.com/products/grey-kay-t-shirt,555.00,555.00,0,,2026-10-27,2026-12-14,,2026-12-14
 8960792199256,MARIA Fitted Turtleneck Top,https://comme-il-faut.com/products/olive-maria-t-shirt,343.00,490.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
-8960792232024,MARIA Fitted Turtleneck Top,https://comme-il-faut.com/products/wine-maria-t-shirt,392.00,490.00,1,20,2026-10-27,2026-12-14,2026-11-11,2026-11-10
+8960792232024,MARIA Fitted Turtleneck Top,https://comme-il-faut.com/products/wine-maria-t-shirt,343.00,490.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792264792,EDIE Twisted-Seam Jeans,https://comme-il-faut.com/products/black-twisted-jeans,697.00,995.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792297560,ROBI Judo Jeans,https://comme-il-faut.com/products/light-blue-judo-jeans,697.00,995.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792330328,JULE Denim Overshirt,https://comme-il-faut.com/products/black-denim-button-shirt,833.00,1190.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
@@ -673,7 +673,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8960792526936,THEA Fine Wool Long-Sleeve Top,https://comme-il-faut.com/products/brown-wol-long-sleeve-top,552.00,690.00,1,20,2026-10-27,2026-12-14,2026-12-07,2026-12-06
 8960792559704,THEA Fine Wool Long-Sleeve Top,https://comme-il-faut.com/products/navy-wool-long-sleeve-top,552.00,690.00,1,20,2026-10-27,2026-12-14,2026-12-07,2026-12-06
 8960792592472,Eve Turtleneck Top,https://comme-il-faut.com/products/black-turtleneck-t-shirt,590.00,,0,,2026-10-27,2026-12-14,,2026-12-14
-8960792658008,Eve Turtleneck Top,https://comme-il-faut.com/products/off-white-turtleneck-t-shirt,472.00,590.00,1,20,2026-10-27,2026-12-14,2026-12-07,2026-12-06
+8960792658008,Eve Turtleneck Top,https://comme-il-faut.com/products/off-white-turtleneck-t-shirt,413.00,590.00,1,30,2026-10-27,2026-12-14,2026-12-07,2026-12-06
 8960792690776,JUDO Sweatpants,https://comme-il-faut.com/products/grey-melange-judo-sweatpants,693.00,990.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792723544,JUDO Sweatpants,https://comme-il-faut.com/products/brown-judo-sweatpants,693.00,990.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792756312,JUDO Sweatpants,https://comme-il-faut.com/products/white-judo-sweatpants,693.00,990.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
@@ -681,7 +681,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8960792821848,SHARON Straight-Leg Jeans,https://comme-il-faut.com/products/light-blue-sharon-jeans,995.00,,0,,2026-10-27,2026-12-14,,2026-12-14
 8960792854616,CÉCILE Cargo Trousers,https://comme-il-faut.com/products/navy-cecile-twill-pants,697.00,995.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792887384,CÉCILE  Corduroy Cargo Trousers,https://comme-il-faut.com/products/dark-grey-cecile-corduroy,1095.00,,0,,2026-10-27,2026-12-14,,2026-12-14
-8960792920152,ANNA Relaxed Tailored Trousers,https://comme-il-faut.com/products/anna-trouseres,1832.00,2290.00,1,20,2026-10-27,2026-12-14,2026-11-11,2026-11-10
+8960792920152,ANNA Relaxed Tailored Trousers,https://comme-il-faut.com/products/anna-trouseres,1603.00,2290.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792952920,DALI  Button-Up Shirt,https://comme-il-faut.com/products/dali-3-shirt,1112.00,1390.00,1,20,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960792985688,EDDA Checked Pleated Skirt,https://comme-il-faut.com/products/edda-checks-skirt,1813.00,2590.00,1,30,2026-10-27,2026-12-14,2026-11-11,2026-11-10
 8960793018456,LIV Button-Up Shirt,https://comme-il-faut.com/products/white-cotton-liv,1036.00,1295.00,1,20,2026-10-27,2026-12-14,2026-11-11,2026-11-10

@@ -272,6 +272,8 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 15550520787080,מכנסיים ארוכים - נשים,https://www.megasport.co.il/products/skw258blk,219.90,,0,,2026-12-09,2026-12-14,,2026-12-14
 15550520950920,מכנסיים ארוכים - נשים,https://www.megasport.co.il/products/skw258brn,219.90,,0,,2026-12-09,2026-12-14,,2026-12-14
 15555031597192,חולצת פולו קצרה - גברים,https://www.megasport.co.il/products/adkb1419,199.90,,0,,2026-12-10,2026-12-14,,2026-12-14
+15567692169352,חולצת ספורט קצרה - נשים,https://www.megasport.co.il/products/ua6009990526,169.90,,0,,2026-12-14,2026-12-14,,2026-12-14
+15567692202120,גופיית ספורט - נשים,https://www.megasport.co.il/products/ua6013773526,199.90,,0,,2026-12-14,2026-12-14,,2026-12-14
 8564018118792,חולצת טי-שירט קצרה - גברים,https://www.megasport.co.il/products/niar4997013,119.90,,0,,2026-11-22,2026-12-14,,2026-12-14
 8564018479240,בגד ים - ילדות,https://www.megasport.co.il/products/ninessa764001,143.94,239.90,1,40,2026-10-27,2026-12-14,2026-10-27,
 8570783891592,כפכפי VICTORI ONE - נשים,https://www.megasport.co.il/products/nicn9677004,169.90,,0,,2026-10-27,2026-12-14,,2026-12-14
@@ -340,7 +342,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8570885767304,נעלי סניקרס BREAK START CF - תינוקות,https://www.megasport.co.il/products/adih5286,127.43,169.90,1,25,2026-10-27,2026-12-14,2026-10-27,
 8570885931144,נעלי סניקרס BREAK START EL - ילדים,https://www.megasport.co.il/products/adih5289,142.43,189.90,1,25,2026-10-27,2026-12-14,2026-10-27,
 8570886815880,נעלי ספורט PEGASUS 41 - ילדים,https://www.megasport.co.il/products/nifn5041001,429.90,,0,,2026-10-27,2026-12-14,,2026-12-14
-8570886946952,נעלי ריצה מקצועיות Pegasus 41 GORE-TEX - גברים בורדו,https://www.megasport.co.il/products/nifq1356003,669.90,,0,,2026-10-27,2026-12-14,,2026-12-14
+8570886946952,נעלי ריצה מקצועיות Pegasus 41 GORE-TEX - גברים,https://www.megasport.co.il/products/nifq1356003,669.90,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570887209096,ג'קט גברים - שחור,https://www.megasport.co.il/products/ua1371586003,389.94,649.90,1,40,2026-11-17,2026-12-14,2026-11-17,
 8570887536776,טייץ ספורט ארוך - נשים,https://www.megasport.co.il/products/ua1388647001,149.94,249.90,1,40,2026-10-27,2026-12-14,2026-10-27,
 8570887962760,מכנסיים קצרים גברים - אפור,https://www.megasport.co.il/products/ua1382640025,139.93,199.90,1,30,2026-10-27,2026-11-24,2026-10-27,
@@ -481,6 +483,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8570949369992,צלחת שיויי משקל BALANCE BOARD,https://www.megasport.co.il/products/33140108,87.90,,0,,2026-10-27,2026-11-22,,2026-11-22
 8570949468296,מזרן כושר,https://www.megasport.co.il/products/33140261,142.90,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570949664904,מולטי טריינר גריזלי GRIZZLEY,https://www.megasport.co.il/products/104442,4990.00,,0,,2026-10-27,2026-12-14,,2026-12-14
+8570950123656,טבעת פילאטיס,https://www.megasport.co.il/products/33140267,79.90,,0,,2026-12-14,2026-12-14,,2026-12-14
 8570950418568,שולחן טניס חוץ S1-12E,https://www.megasport.co.il/products/4013771138656,1999.00,2499.00,1,20,2026-10-27,2026-10-28,2026-10-27,
 8570950647944,הליכון SUPREME,https://www.megasport.co.il/products/104467,5690.00,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570951073928,ספריי סיליקון להליכון,https://www.megasport.co.il/products/99140047,69.90,,0,,2026-10-27,2026-11-24,,2026-11-24
@@ -492,6 +495,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8570951467144,מסלול ריצה RECORD PRO,https://www.megasport.co.il/products/104438,5990.00,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570951499912,ספת כושר רב שימושי 797,https://www.megasport.co.il/products/104461,1699.00,,0,,2026-10-27,2026-12-12,,2026-12-12
 8570951598216,אופני כושר 686,https://www.megasport.co.il/products/104473,1690.00,,0,,2026-10-27,2026-12-14,,2026-12-14
+8570951827592,מזרן פאזל HI-TEC,https://www.megasport.co.il/products/33140098,199.90,,0,,2026-12-14,2026-12-14,,2026-12-14
 8570951860360,רדיוסר HITEC,https://www.megasport.co.il/products/33140107,39.90,,0,,2026-10-27,2026-11-08,,2026-11-08
 8570952024200,חבל קפיצה + משקולות,https://www.megasport.co.il/products/33140260,44.90,,0,,2026-11-30,2026-12-14,,2026-12-14
 8570952253576,ספת כושר 1076,https://www.megasport.co.il/products/1044758,1699.00,,0,,2026-10-27,2026-12-12,,2026-12-12
@@ -607,6 +611,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8570966671496,גומיית התנגדות דרגת קושי בינוני,https://www.megasport.co.il/products/33150177,87.90,,0,,2026-11-26,2026-12-14,,2026-12-14
 8570966704264,מארז 3 כדורי טניס אימון,https://www.megasport.co.il/products/33150168,19.90,,0,,2026-12-01,2026-12-14,,2026-12-14
 8570966835336,גומיית אימון לאטקס,https://www.megasport.co.il/products/33150214,27.90,,0,,2026-11-26,2026-12-14,,2026-12-14
+8570966933640,"משקולת ציפוי נאורפרן 6 ק""ג",https://www.megasport.co.il/products/342007,118.90,,0,,2026-12-14,2026-12-14,,2026-12-14
 8570966966408,הליכון YORK AC SOLE,https://www.megasport.co.il/products/104610,10499.00,,0,,2026-10-27,2026-10-28,,2026-10-28
 8570967195784,אופני כושר מתקפלים BX32,https://www.megasport.co.il/products/33150155,699.00,,0,,2026-10-27,2026-11-09,,2026-11-09
 8570967228552,סט 3 ב-1 שער כדורגל מטרות,https://www.megasport.co.il/products/5413501093399,599.90,,0,,2026-11-11,2026-11-11,,2026-11-11
@@ -634,6 +639,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8570970538120,קרוס אובר פינתי MAXX-1,https://www.megasport.co.il/products/9285785,12890.00,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570970800264,משקפת שחיה - כחול,https://www.megasport.co.il/products/ar001432858,89.90,,0,,2026-10-30,2026-12-14,,2026-12-14
 8570971062408,בוסו מקצועי HI-TEC,https://www.megasport.co.il/products/33150245,389.90,,0,,2026-11-26,2026-12-14,,2026-12-14
+8570971127944,סט משקולות,https://www.megasport.co.il/products/56817063,399.00,,0,,2026-12-14,2026-12-14,,2026-12-14
 8570971324552,סקייטבורד LED,https://www.megasport.co.il/products/84142011,219.90,,0,,2026-11-12,2026-12-14,,2026-12-14
 8570971586696,אופני ספינינג CX-630 PRO,https://www.megasport.co.il/products/9285788,4199.00,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570972078216,אליפטיקל TUNTURI FIT CROSS 50I,https://www.megasport.co.il/products/8717842029862,2999.00,,0,,2026-10-27,2026-12-14,,2026-12-14
@@ -746,7 +752,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8570998620296,מחבט טניס שולחן CYBERSHAPE HOBBY,https://www.megasport.co.il/products/1216010635,69.90,,0,,2026-11-09,2026-12-14,,2026-12-14
 8570998685832,רשת כדורסל פנים/חוץ,https://www.megasport.co.il/products/33150365,39.90,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570998784136,תומך פרק כף יד - מידה XL,https://www.megasport.co.il/products/adsu12544bknl,59.90,,0,,2026-10-27,2026-12-14,,2026-12-14
-8570998882440,הליכון CARACAL,https://www.megasport.co.il/products/33150364,2790.00,,0,,2026-12-08,2026-12-14,,2026-12-14
+8570998882440,הליכון CARACAL,https://www.megasport.co.il/products/33150364,1799.00,2790.00,1,36,2026-12-08,2026-12-14,2026-12-14,2026-12-14
 8570998915208,תומך פרק כף יד - מידה L,https://www.megasport.co.il/products/adsu12543bknl,59.90,,0,,2026-10-27,2026-12-14,,2026-12-14
 8570999111816,משקפי שחיה ילדים - ורוד,https://www.megasport.co.il/products/ar92338902,69.90,,0,,2026-10-30,2026-12-14,,2026-12-14
 8570999898248,"משקולות יד וקרסול 1 ק""ג",https://www.megasport.co.il/products/adwt12321,139.90,,0,,2026-12-04,2026-12-14,,2026-12-14
@@ -967,7 +973,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8622794244232,ספת בטן BODYFIT III,https://www.megasport.co.il/products/33150409,299.00,,0,,2026-10-27,2026-12-14,,2026-12-14
 8622795653256,משקפת שחיה - יוניסקס,https://www.megasport.co.il/products/194151122381,199.90,,0,,2026-10-27,2026-12-14,,2026-12-14
 8623291072648,נעלי סניקרס BARREDA DECODE - ילדים,https://www.megasport.co.il/products/adjq8850,131.94,219.90,1,40,2026-10-27,2026-12-14,2026-10-27,
-8623291236488,נעלי סניקרס BARREDA DECODE - ילדים,https://www.megasport.co.il/products/adjr0762,149.00,249.90,1,40,2026-10-27,2026-12-14,2026-10-27,
+8623291236488,נעלי סניקרס BARREDA DECODE - נוער,https://www.megasport.co.il/products/adjr0762,149.00,249.90,1,40,2026-10-27,2026-12-14,2026-10-27,
 8623291269256,נעלי סניקרס BARREDA DECODE - ילדים,https://www.megasport.co.il/products/adjr0767,131.94,219.90,1,40,2026-10-27,2026-12-14,2026-10-27,
 8623291433096,נעלי סניקרס GRAND COURT 00S EL תינוקות,https://www.megasport.co.il/products/adjr0778,101.94,169.90,1,40,2026-10-27,2026-12-14,2026-10-27,
 8623291662472,נעלי ספורט MICROSPEC ADVANCE ילדים,https://www.megasport.co.il/products/sk403926lnvlg,189.90,,0,,2026-10-27,2026-12-14,,2026-12-14
@@ -1136,6 +1142,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 8699340226696,ג'קט - נשים,https://www.megasport.co.il/products/re100241062,189.95,379.90,1,50,2026-10-27,2026-12-14,2026-10-27,
 8703003230344,טייץ ארוך - נשים,https://www.megasport.co.il/products/nihv2348017,249.90,,0,,2026-10-27,2026-12-14,,2026-12-14
 8703003295880,חולצת ספורט ארוכה - נשים,https://www.megasport.co.il/products/nihv2852010,219.90,,0,,2026-10-27,2026-12-10,,2026-12-10
+8705118929032,חולצת ספורט ארוכה - גברים,https://www.megasport.co.il/products/ua1379755001,229.90,,0,,2026-12-14,2026-12-14,,2026-12-14
 8705119158408,נעלי ספורט ULTRARUN 5 - גברים,https://www.megasport.co.il/products/adie8794,293.93,419.90,1,30,2026-11-24,2026-12-14,2026-11-24,
 8705119223944,נעלי סיקרס BREAK START - נוער,https://www.megasport.co.il/products/adji4563,187.43,249.90,1,25,2026-10-27,2026-12-14,2026-10-27,
 8705119289480,נעלי ריצה מקצועיות ULTRABOOST 5X - נשים,https://www.megasport.co.il/products/adjq2931,559.93,799.90,1,30,2026-10-27,2026-12-14,2026-10-27,
@@ -1959,8 +1966,8 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 9110965190792,חולצת ספורט קצרה - גברים,https://www.megasport.co.il/products/re100243132,107.94,179.90,1,40,2026-10-27,2026-12-14,2026-10-27,
 9110965256328,גופיית ספורט - גברים,https://www.megasport.co.il/products/re100243158,107.94,179.90,1,40,2026-10-27,2026-12-14,2026-10-27,
 9110965289096,חולצת ספורט קצרה - גברים,https://www.megasport.co.il/products/re100256810,125.93,179.90,1,30,2026-10-27,2026-12-14,2026-10-27,
-9110965321864,מכנסיים קצרים - גברים,https://www.megasport.co.il/products/re100266176,104.93,149.90,1,30,2026-10-27,2026-12-14,2026-10-27,
-9110965354632,חולצת ספורט קצרה - גברים,https://www.megasport.co.il/products/re100266184,90.93,129.90,1,30,2026-10-27,2026-12-14,2026-10-27,
+9110965321864,מכנסיים קצרים - גברים,https://www.megasport.co.il/products/re100266176,125.93,179.90,1,30,2026-10-27,2026-12-14,2026-10-27,
+9110965354632,חולצת ספורט קצרה - גברים,https://www.megasport.co.il/products/re100266184,125.93,179.90,1,30,2026-10-27,2026-12-14,2026-10-27,
 9110965420168,טייץ ארוך - נשים,https://www.megasport.co.il/products/re100266252,125.93,179.90,1,30,2026-10-27,2026-12-14,2026-10-27,
 9110965452936,טייץ ספורט ארוך - נשים,https://www.megasport.co.il/products/re100269213,153.93,219.90,1,30,2026-10-27,2026-12-14,2026-10-27,
 9110965551240,חולצת ספורט ארוכה - גברים,https://www.megasport.co.il/products/re100243164,89.95,179.90,1,50,2026-10-27,2026-12-12,2026-10-27,
