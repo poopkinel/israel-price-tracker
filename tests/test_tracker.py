@@ -274,11 +274,30 @@ class TodaysTargetsTest(unittest.TestCase):
         self.write("a", [self.row("1", yesterday, last_seen="2026-11-23"), self.row("2", stale, last_seen="2026-11-22")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["1"])
 
-    def test_longest_discounts_first_across_stores(self):
+    def test_longest_discounts_first_inside_a_store(self):
         self.write("a", [self.row("1", self.url("a", 1), sale_since="2026-11-20"),
-                         self.row("2", self.url("a", 2), sale_since="2026-10-27")])
-        self.write("b", [self.row("3", self.url("b", 3), sale_since="2026-11-05")])
+                         self.row("2", self.url("a", 2), sale_since="2026-10-27"),
+                         self.row("3", self.url("a", 3), sale_since="2026-11-05")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["2", "3", "1"])
+
+    def test_a_store_with_young_discounts_gets_the_same_share_as_one_with_old_discounts(self):
+        # store a: 90 pages discounted since the first day; store b: 30 pages discounted since last week
+        self.write("a", [self.row(f"a{k}", self.url("a", 2000 + k), sale_since="2026-10-27") for k in range(90)])
+        self.write("b", [self.row(f"b{k}", self.url("b", 2000 + k), sale_since="2026-11-20") for k in range(30)])
+        order = [t["store"] for t in archive.todays_targets(self.DAY)]
+        self.assertEqual(len(order), 120)
+        for n in (40, 80):  # wherever a run stops, each store has had the same fraction of its pages sent
+            self.assertAlmostEqual(order[:n].count("a") / 90, order[:n].count("b") / 30, delta=0.05)
+
+    def test_pages_sent_earlier_today_do_not_change_the_order_of_the_rest(self):
+        self.write("a", [self.row(f"a{k}", self.url("a", 3000 + k), sale_since="2026-10-27") for k in range(30)])
+        self.write("b", [self.row(f"b{k}", self.url("b", 3000 + k), sale_since="2026-11-20") for k in range(30)])
+        before = archive.todays_targets(self.DAY)
+        common.append_csv(self.log / f"{self.DAY}.csv",
+                          [{"date": self.DAY, "store": t["store"], "product_id": t["product_id"], "url": t["url"],
+                            "sale_since": t["sale_since"], "result": "submitted", "job_id": "", "submitted_at": ""}
+                           for t in before[:20]], archive.LOG_FIELDS)
+        self.assertEqual(archive.todays_targets(self.DAY), before[20:])
 
     def test_same_age_discounts_are_spread_over_stores(self):
         # many pages each, all discounted since the same day: the first store must not come entirely first
