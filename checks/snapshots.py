@@ -282,8 +282,27 @@ def middle_copy(copies: list[tuple[str, str]], first: str, last: str) -> tuple[s
     return min(copies, key=lambda c: abs(at(c[0]) - mid))
 
 
-def break_verdict(html: str, full: str, sale: str) -> tuple[str, str]:
-    """('full' | 'full?' | 'sale' | 'sale?' | 'neither', the place the deciding number appears)."""
+def same_price(a: str, b: str) -> bool:
+    try:
+        return abs(float(a) - float(b)) < 0.005
+    except (TypeError, ValueError):
+        return False
+
+
+def break_verdict(html: str, full: str, sale: str, before: str = "") -> tuple[str, str]:
+    """('full' | 'full?' | 'sale' | 'sale?' | 'neither', the place the deciding number appears).
+
+    Usually a discount ends with the price rising, and the copy is told apart by which price it
+    shows. When the price stayed and only the "before" price went (Factory 54, 11 and 14 Dec 2026),
+    `full` equals `sale`; the copy then shows the discount ('sale') if the earlier "before" price is
+    still on it next to a currency sign or a price label, and the price alone ('full') if not."""
+    if before and same_price(full, sale) and not same_price(before, full):
+        (b, b_strong), (p, p_strong) = find_number(html, before), find_number(html, full)
+        if b and b_strong:
+            return "sale", b
+        if p:
+            return "full" + ("" if p_strong and not b else "?"), p
+        return ("sale?", b) if b else ("neither", "")
     (f, f_strong), (s, s_strong) = find_number(html, full), find_number(html, sale)
     if s and s_strong:
         return "sale", s
@@ -347,18 +366,18 @@ def break_main(args: list[str]) -> int:
             full = price_on(history, pid, day)[0]
             try:
                 page = fetch(s, f"https://web.archive.org/web/{ts}id_/{original}", timeout=90)
-                res, ctx = break_verdict(page.text, full, products[pid]["sale"])
+                res, ctx = break_verdict(page.text, full, products[pid]["sale"], products[pid]["before"])
             except (requests.RequestException, ValueError) as e:
                 res, ctx = failure(e), ""
             time.sleep(DELAY)
             totals[res.split(":")[0]] = totals.get(res.split(":")[0], 0) + 1
             n = len(copies[url_key(urls[pid])])
-            line = (f"| {urls[pid]} | {ts[:8]} {ts[8:10]}:{ts[10:12]} | {n} | {full} | {products[pid]['sale']} | {products[pid]['back']} | {res} | {ctx.replace('|', '/')[:200]} |")
+            line = (f"| {urls[pid]} | {ts[:8]} {ts[8:10]}:{ts[10:12]} | {n} | {full} | {products[pid]['sale']} | {products[pid]['before']} | {products[pid]['back']} | {res} | {ctx.replace('|', '/')[:200]} |")
             print(line, flush=True)
             rows.append(line)
         if rows:
-            block += ["| page | copy made (UTC) | copies in these days | full price in the data | sale price before | discount back on | result | where the number appears |",
-                      "|---|---|---|---|---|---|---|---|"] + rows + [""]
+            block += ["| page | copy made (UTC) | copies in these days | full price in the data | sale price before | 'before' price then | discount back on | result | where the number appears |",
+                      "|---|---|---|---|---|---|---|---|---|"] + rows + [""]
         summary = "Result: " + (", ".join(f"{k} {v}" for k, v in sorted(totals.items())) or "no copy to read") + "."
         print(summary, flush=True)
         text += block + [summary, ""]

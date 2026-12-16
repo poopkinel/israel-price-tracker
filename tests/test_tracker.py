@@ -926,6 +926,21 @@ class FullPriceDaysTest(unittest.TestCase):
         self.assertEqual(v("margin: 80;"), "sale?")
         self.assertEqual(v("<html></html>"), "neither")
 
+    def test_verdict_when_the_before_price_went_and_the_price_stayed(self):
+        # Factory 54, 11 and 14 Dec 2026: the price charged is unchanged, only the label is gone,
+        # so the copy is told apart by whether the earlier "before" price is still on it.
+        from checks import snapshots
+        v = lambda html: snapshots.break_verdict(html, "279.90", "279.90", "299.90")[0]
+        self.assertEqual(v('<span class="price">₪279.90</span>'), "full")
+        self.assertEqual(v('<s class="compare">₪299.90</s> <b>₪279.90</b>'), "sale")
+        self.assertEqual(v('"price":27990,"compare_at_price":29990'), "sale")
+        self.assertEqual(v('"price":27990,"compare_at_price":27990'), "full")
+        self.assertEqual(v('<span class="price">₪279.90</span>' + " " * 80 + "width: 299.9;"), "full?")
+        self.assertEqual(v("<html></html>"), "neither")
+        # a price that rose to the "before" price is judged as before, whatever the third number
+        self.assertEqual(snapshots.break_verdict('<b>₪80.00</b>', "100.00", "80.00", "100.00")[0], "sale")
+        self.assertEqual(snapshots.break_verdict('<b>₪100.00</b>', "100.00", "80.00", "100.00")[0], "full")
+
     def test_periods_are_read_from_the_command_line(self):
         from checks import snapshots
         self.assertEqual(snapshots.parse_periods("foxhome 2026-12-02 2026-12-06; betili 2026-12-01 2026-12-03 5".split()),
