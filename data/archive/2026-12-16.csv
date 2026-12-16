@@ -520,3 +520,9 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-16,homecenter,8112213164279,https://www.homecenter.co.il/products/9091402458,2026-10-27,submitted,spn2-b1a80000bb636eec751a7b14a7c3f0c2ffa4c76d,2026-12-16T01:12:42
 2026-12-16,homecenter,9988420632823,https://www.homecenter.co.il/products/1779267283597,2026-10-27,submitted,spn2-42c86fe40ee632635ac1bd1b86efd83503c5db52,2026-12-16T01:12:42
 2026-12-16,gertrud,8155070922934,https://gertrudshop.com/products/גקט-אקסל-copy-1,2026-10-27,submitted,spn2-c0ab26ae5eb1897d20ca6f84a4fb89fb6d043ebb,2026-12-16T01:13:06
+2026-12-16,homecenter,10130702434551,https://www.homecenter.co.il/products/1774423907608,2026-10-27,error:ConnectionError,,2026-12-16T01:18:58
+2026-12-16,homecenter,9496556110071,https://www.homecenter.co.il/products/4545903519,2026-10-27,error:ConnectTimeout,,2026-12-16T01:23:04
+2026-12-16,homecenter,8114807701751,https://www.homecenter.co.il/products/2221004969,2026-10-27,error:ConnectTimeout,,2026-12-16T01:23:10
+2026-12-16,homecenter,8112281911543,https://www.homecenter.co.il/products/1694164305463,2026-10-27,error:ConnectTimeout,,2026-12-16T01:23:37
+2026-12-16,megasport,8896381288584,https://www.megasport.co.il/products/adkc3938,2026-10-27,error:ConnectTimeout,,2026-12-16T01:24:34
+2026-12-16,homecenter,8112029925623,https://www.homecenter.co.il/products/1212197712,2026-10-27,error:ConnectionError,,2026-12-16T01:24:40
