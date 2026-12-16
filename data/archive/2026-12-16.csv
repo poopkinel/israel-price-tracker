@@ -430,3 +430,9 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-16,homecenter,8154969080055,https://www.homecenter.co.il/products/1669232617334,2026-10-27,recent,,2026-12-16T00:26:08
 2026-12-16,foxhome,8343327801494,https://www.foxhome.co.il/products/0317220163,2026-10-27,submitted,spn2-5f3332ae598a99a7609cb436491aeed456a785d0,2026-12-16T00:26:13
 2026-12-16,homecenter,9894317883639,https://www.homecenter.co.il/products/1752757006987,2026-10-27,recent,,2026-12-16T00:28:19
+2026-12-16,ahava,8386480439482,https://www.ahava.co.il/products/שגרת-טיפוח-יום-ולילה-מיני,2026-10-27,error:ConnectionError,,2026-12-16T00:40:42
+2026-12-16,homecenter,8132007231735,https://www.homecenter.co.il/products/1643624933160,2026-10-27,error:ConnectionError,,2026-12-16T00:41:44
+2026-12-16,homecenter,9592558059767,https://www.homecenter.co.il/products/1734010934381,2026-10-27,error:ConnectTimeout,,2026-12-16T00:42:16
+2026-12-16,homecenter,10055857012983,https://www.homecenter.co.il/products/1762950477428,2026-10-27,error:ConnectTimeout,,2026-12-16T00:42:30
+2026-12-16,homecenter,9825646018807,https://www.homecenter.co.il/products/1721109022072,2026-10-27,error:ConnectTimeout,,2026-12-16T00:43:04
+2026-12-16,homecenter,9733502664951,https://www.homecenter.co.il/products/1751189149023,2026-10-27,error:ConnectTimeout,,2026-12-16T00:43:08
