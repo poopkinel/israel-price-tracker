@@ -529,3 +529,4 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-16,homecenter,9898264330487,https://www.homecenter.co.il/products/1768377025452,2026-10-27,error:ConnectTimeout,,2026-12-16T01:30:06
 2026-12-16,homecenter,8112040935671,https://www.homecenter.co.il/products/2020085423,2026-10-27,error:ConnectTimeout,,2026-12-16T01:41:43
 2026-12-16,commeilfaut,8662048964696,https://comme-il-faut.com/products/elan-olive-bomber-jacket,2026-10-27,error:ConnectTimeout,,2026-12-16T02:09:44
+2026-12-16,fox,15014891651442,https://fox.co.il/products/9270521014,2026-10-27,error:ConnectTimeout,,2026-12-16T02:46:08
