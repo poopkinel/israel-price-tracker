@@ -941,6 +941,12 @@ class FullPriceDaysTest(unittest.TestCase):
         self.assertEqual(snapshots.break_verdict('<b>₪80.00</b>', "100.00", "80.00", "100.00")[0], "sale")
         self.assertEqual(snapshots.break_verdict('<b>₪100.00</b>', "100.00", "80.00", "100.00")[0], "full")
 
+    def test_a_copy_of_the_page_itself_is_preferred_to_a_copy_of_a_variant(self):
+        from checks import snapshots
+        page, variant = ("20261214190000", "https://x.co.il/products/a"), ("20261215120000", "https://x.co.il/products/a?variant=7")
+        self.assertEqual(snapshots.plain_copies([page, variant]), [page])
+        self.assertEqual(snapshots.plain_copies([variant]), [variant])
+
     def test_periods_are_read_from_the_command_line(self):
         from checks import snapshots
         self.assertEqual(snapshots.parse_periods("foxhome 2026-12-02 2026-12-06; betili 2026-12-01 2026-12-03 5".split()),

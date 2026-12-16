@@ -273,6 +273,12 @@ def copies_between(session, prefix: str, first: str, last: str) -> tuple[dict[st
     return out, len(rows) >= COPIES_LIMIT
 
 
+def plain_copies(copies: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """The copies of the page's own address, without a query (?variant=..., ?section_id=...), when
+    there are any: a copy of another variant can show another price. All of them otherwise."""
+    return [c for c in copies if "?" not in c[1]] or copies
+
+
 def middle_copy(copies: list[tuple[str, str]], first: str, last: str) -> tuple[str, str]:
     """The copy made nearest the middle of the range: the least likely to be from before the
     store's change on the first day or after its change on the last."""
@@ -361,18 +367,25 @@ def break_main(args: list[str]) -> int:
         print("\n".join(block), flush=True)
         rows, totals = [], {}
         for pid in found[:pages]:
-            ts, original = middle_copy(copies[url_key(urls[pid])], first, last)
+            ts, original = middle_copy(plain_copies(copies[url_key(urls[pid])]), first, last)
+            query = ("?" + original.split("?", 1)[1][:60]) if "?" in original else ""
             day = dt.datetime.strptime(ts, "%Y%m%d%H%M%S").date().isoformat()
             full = price_on(history, pid, day)[0]
             try:
                 page = fetch(s, f"https://web.archive.org/web/{ts}id_/{original}", timeout=90)
                 res, ctx = break_verdict(page.text, full, products[pid]["sale"], products[pid]["before"])
+                if res.startswith("full") and same_price(full, products[pid]["sale"]):
+                    # the label went and the price stayed: show more of the page around the price
+                    whole = " ".join(page.text.split())
+                    at = whole.find(ctx)
+                    if at >= 0:
+                        ctx = whole[max(0, at - 60):at + len(ctx) + 180]
             except (requests.RequestException, ValueError) as e:
                 res, ctx = failure(e), ""
             time.sleep(DELAY)
             totals[res.split(":")[0]] = totals.get(res.split(":")[0], 0) + 1
             n = len(copies[url_key(urls[pid])])
-            line = (f"| {urls[pid]} | {ts[:8]} {ts[8:10]}:{ts[10:12]} | {n} | {full} | {products[pid]['sale']} | {products[pid]['before']} | {products[pid]['back']} | {res} | {ctx.replace('|', '/')[:200]} |")
+            line = (f"| {urls[pid]}{query} | {ts[:8]} {ts[8:10]}:{ts[10:12]} | {n} | {full} | {products[pid]['sale']} | {products[pid]['before']} | {products[pid]['back']} | {res} | {ctx.replace('|', '/')[:300]} |")
             print(line, flush=True)
             rows.append(line)
         if rows:
@@ -419,7 +432,7 @@ def main(argv: list[str]) -> int:
             res = failure(e)
         totals.setdefault(t["store"], {}).setdefault(res.split(":")[0], 0)
         totals[t["store"]][res.split(":")[0]] += 1
-        line = f"| {t['store']} | {t['url']} | {ts[:8]} | {price} | {before} | {res} | {ctx.replace('|', '/')[:200]} |"
+        line = f"| {t['store']} | {t['url']} | {ts[:8]} | {price} | {before} | {res} | {ctx.replace('|', '/')[:300]} |"
         print(line, flush=True)
         lines.append(line)
     head = ["| store | page | saved on | price | before | result | where the before price appears, or why there is no copy |", "|---|---|---|---|---|---|---|"]
