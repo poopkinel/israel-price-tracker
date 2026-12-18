@@ -981,6 +981,38 @@ class FullPriceDaysTest(unittest.TestCase):
         self.assertEqual(len(copies["foxhome.co.il/products/b"]), 1)
         self.assertFalse(cut)
 
+    def test_a_short_list_of_pages_is_looked_up_one_by_one(self):
+        from checks import snapshots
+        asked = []
+
+        class R:
+            status_code, text = 200, "x"
+            def __init__(self, rows, code=200): self.rows, self.status_code = rows, code
+            def json(self): return self.rows
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise snapshots.requests.HTTPError(response=self)
+
+        class S:
+            def get(self, url, **kw):
+                asked.append(kw["params"])
+                page = kw["params"]["url"]
+                if page.endswith("/c"):
+                    return R([], 404)
+                if page.endswith("/b"):
+                    return R([["timestamp", "original"]])
+                return R([["timestamp", "original"], ["20261216101010", "https://www.megasport.co.il/products/a"],
+                          ["20261215101010", "https://www.megasport.co.il/products/a"]])
+        with mock.patch.object(snapshots.time, "sleep"):
+            copies = snapshots.copies_of_pages(S(), ["https://www.megasport.co.il/products/" + x for x in "abc"],
+                                               "2026-12-15", "2026-12-17")
+        self.assertEqual(len(asked), 3)
+        self.assertNotIn("matchType", asked[0])
+        self.assertEqual((asked[0]["from"], asked[0]["to"], asked[0]["filter"]), ("20261215", "20261217", "statuscode:200"))
+        self.assertEqual([ts for ts, _ in copies["megasport.co.il/products/a"]], ["20261215101010", "20261216101010"])
+        self.assertEqual(copies["megasport.co.il/products/b"], [])   # answered: no copy
+        self.assertNotIn("megasport.co.il/products/c", copies)        # not answered: left out
+
 
 class CaptureCheckTest(unittest.TestCase):
     """checks/captures.py: the parts that need no network."""

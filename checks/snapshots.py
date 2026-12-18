@@ -273,6 +273,30 @@ def copies_between(session, prefix: str, first: str, last: str) -> tuple[dict[st
     return out, len(rows) >= COPIES_LIMIT
 
 
+PAGE_LOOKUPS = 60  # at most this many pages are looked up one by one when the store-wide lookup fails
+
+
+def copies_of_pages(session, urls: list[str], first: str, last: str) -> dict[str, list[tuple[str, str]]]:
+    """The same as `copies_between` for a short list of pages, with one index lookup per page: the
+    way round a store whose store-wide lookup the index does not answer. Finds copies of the page's
+    own address only (no ?variant= copies). A page whose lookup fails is left out."""
+    out: dict[str, list[tuple[str, str]]] = {}
+    for url in urls:
+        try:
+            r = fetch(session, CDX, params={"url": url, "output": "json", "fl": "timestamp,original",
+                                            "from": first.replace("-", ""), "to": last.replace("-", ""),
+                                            "filter": "statuscode:200"}, timeout=60)
+            rows = r.json()[1:] if r.text.strip() else []
+        except (requests.RequestException, ValueError):
+            rows = None
+        time.sleep(DELAY)
+        if rows is None:
+            continue
+        out.setdefault(url_key(url), [])
+        out[url_key(url)] += sorted((ts, original) for ts, original in rows)
+    return out
+
+
 def plain_copies(copies: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """The copies of the page's own address, without a query (?variant=..., ?section_id=...), when
     there are any: a copy of another variant can show another price. All of them otherwise."""
@@ -353,17 +377,30 @@ def break_main(args: list[str]) -> int:
         try:
             copies, cut = copies_between(s, store_prefix(stores[store]), first, last)
         except (requests.RequestException, ValueError) as e:
-            text += [f"### {head}", "", f"The archive's index did not answer ({failure(e)}); nothing is known for this period.", ""]
-            print("\n".join(text[-4:]), flush=True)
             time.sleep(DELAY)
-            continue
-        time.sleep(DELAY)
+            listed = [urls[pid] for pid in products if urls.get(pid)]
+            asked = copies_of_pages(s, listed, first, last) if 0 < len(listed) <= PAGE_LOOKUPS else {}
+            if not asked:
+                why = ("" if 0 < len(listed) <= PAGE_LOOKUPS
+                       else f" (too many pages to look up one by one: {len(listed)})" if listed else "")
+                text += [f"### {head}", "", f"The archive's index did not answer ({failure(e)}){why}; nothing is known for this period.", ""]
+                print("\n".join(text[-4:]), flush=True)
+                continue
+            copies, cut, one_by_one = {k: v for k, v in asked.items() if v}, False, (len(asked), len(listed), failure(e))
+        else:
+            one_by_one = None
+            time.sleep(DELAY)
         found = sorted((pid for pid in products if url_key(urls.get(pid, "")) in copies),
                        key=lambda pid: hashlib.md5(urls[pid].encode()).hexdigest())
-        block = [f"### {head}", "",
-                 f"The archive holds copies of {len(copies)} of the store's pages from these days"
-                 + (" (the index cut its answer short, so there may be more)" if cut else "")
-                 + f"; {len(found)} of them are pages of these products. Reading {min(pages, len(found))}.", ""]
+        if one_by_one:
+            first_line = (f"The store-wide lookup was not answered ({one_by_one[2]}), so the {one_by_one[1]} pages of these products "
+                          f"were looked up one by one: the index answered for {one_by_one[0]}, and {len(found)} have a copy from these days. "
+                          f"Reading {min(pages, len(found))}.")
+        else:
+            first_line = (f"The archive holds copies of {len(copies)} of the store's pages from these days"
+                          + (" (the index cut its answer short, so there may be more)" if cut else "")
+                          + f"; {len(found)} of them are pages of these products. Reading {min(pages, len(found))}.")
+        block = [f"### {head}", "", first_line, ""]
         print("\n".join(block), flush=True)
         rows, totals = [], {}
         for pid in found[:pages]:
