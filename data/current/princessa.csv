@@ -21,7 +21,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 13140,שמלת מעטפת סאטן מידי הילי &#8211; מנומר,https://www.princessafashion.com/shop/clothes/dresses/midi-dresses/midi-dress-hili-tiger/,99.00,299.00,1,67,2026-10-27,2026-12-19,2026-10-27,
 13150,שמלת מעטפת פשתן מידי הילי &#8211; ירוקה,https://www.princessafashion.com/shop/clothes/dresses/midi-dresses/midi-dress-hili-green/,99.00,299.00,1,67,2026-10-27,2026-12-19,2026-10-27,
 13188,פראו חרוזים שחור,https://www.princessafashion.com/shop/beach-clothes/pereo/black-pereo-with-beads/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
-13189,פראו חרוזים לבן,https://www.princessafashion.com/shop/beach-clothes/pereo/white-pereo-with-beads/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
+13189,פראו חרוזים לבן,https://www.princessafashion.com/shop/clothes/white-collection/white-pereo-with-beads/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
 13356,חולצת סאטן מכופתרת מילי &#8211; זהב,https://www.princessafashion.com/shop/clothes/shirts/button-shirts/buttons-shirt-mili-gold/,269.00,269.00,0,,2026-10-27,2026-12-19,,2026-12-19
 13360,חולצה מכופתרת עם גופיה תחתית ארי &#8211; לבנה,https://www.princessafashion.com/shop/clothes/shirts/button-shirts/buttons-shirt-with-top-ari-white/,199.00,289.00,1,31,2026-10-27,2026-12-19,2026-10-27,
 13375,חליפת מכנס קצר דייב &#8211; פסים חום,https://www.princessafashion.com/shop/clothes/suits/pants-suits/short-pants-suit-dave-brown-stripes/,179.00,319.00,1,44,2026-10-27,2026-12-19,2026-10-27,
@@ -97,7 +97,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 28663,חליפת מכנס מייסי &#8211; שחורה,https://www.princessafashion.com/shop/clothes/suits/pants-suits/pants-suit-maisy-black/,299.00,439.00,1,32,2026-10-27,2026-12-19,2026-10-27,
 28695,מכנס ג׳ינס הייז &#8211; כחול,https://www.princessafashion.com/shop/clothes/pants/jeans-pants/jeans-pants-haze-blue/,289.00,289.00,0,,2026-10-27,2026-12-19,,2026-12-19
 28725,חולצת בייסיק וי לנה &#8211; בז׳,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/v-basic-shirt-lena-beige/,119.00,119.00,0,,2026-10-27,2026-12-19,,2026-12-19
-29929,מכנס דמוי עור ארוך מייסון &#8211; חום,https://www.princessafashion.com/shop/clothes/pants/faux-leather-pants/faux-leather-long-pants-mayson-brown/,429.00,429.00,0,,2026-10-27,2026-12-19,,2026-12-19
+29929,מכנס דמוי עור ארוך מייסון &#8211; חום,https://www.princessafashion.com/shop/clothes/pants/long-pants/faux-leather-long-pants-mayson-brown/,429.00,429.00,0,,2026-10-27,2026-12-19,,2026-12-19
 29950,חולצת בגד גוף קלסי &#8211; שחורה,https://www.princessafashion.com/shop/clothes/shirts/leotard-shirts/leotard-shirt-kelsi-black/,159.00,159.00,0,,2026-10-27,2026-12-19,,2026-12-19
 29954,חולצת בגד גוף קלסי &#8211; לבנה,https://www.princessafashion.com/shop/clothes/shirts/leotard-shirts/leotard-shirt-kelsi-white/,159.00,159.00,0,,2026-10-27,2026-12-19,,2026-12-19
 30375,מכנס ג׳ינס קלואה &#8211; תכלת,https://www.princessafashion.com/shop/clothes/pants/jeans-pants/jeans-pants-kloe-light-blue/,329.00,329.00,0,,2026-10-27,2026-12-19,,2026-12-19
@@ -120,7 +120,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 35233,חולצת קרופ שיינה &#8211; לבנה,https://www.princessafashion.com/shop/clothes/shirts/crop-shirts/crop-shirt-shaina-white/,149.00,149.00,0,,2026-10-27,2026-12-19,,2026-12-19
 35860,מכנס ג׳ינס שרוך שיר &#8211; תכלת,https://www.princessafashion.com/shop/clothes/pants/jeans-pants/jeans-pants-shir-light-blue/,359.00,359.00,0,,2026-10-27,2026-12-19,,2026-12-19
 35873,מכנס ארוך לוטם &#8211; פסים שחור לבן,https://www.princessafashion.com/shop/clothes/pants/long-pants/long-pants-lotem-black-stripes/,289.00,289.00,0,,2026-10-27,2026-12-19,,2026-12-19
-35883,מכנס ג׳ינס קרע ליהי &#8211; שחור,https://www.princessafashion.com/shop/clothes/pants/jeans-pants/long-jeans-pants-lihi-black/,329.00,329.00,0,,2026-10-27,2026-12-19,,2026-12-19
+35883,מכנס ג׳ינס קרע ליהי &#8211; שחור,https://www.princessafashion.com/shop/clothes/pants/long-pants/long-jeans-pants-lihi-black/,329.00,329.00,0,,2026-10-27,2026-12-19,,2026-12-19
 35897,מכנס ברמודה עם חגורה ניל &#8211; אפור,https://www.princessafashion.com/shop/clothes/pants/short-pants/barmuda-pants-neil-black/,189.00,299.00,1,37,2026-10-27,2026-12-19,2026-10-27,
 35902,מכנס ברמודה עם חגורה ניל &#8211; לבן,https://www.princessafashion.com/shop/clothes/pants/short-pants/barmuda-pants-neil-white/,189.00,299.00,1,37,2026-10-27,2026-12-19,2026-10-27,
 35924,חולצת טישרט בייסיק אודריי &#8211; סגולה,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/basic-t-shirt-odrey-purple/,99.00,99.00,0,,2026-10-27,2026-12-19,,2026-12-19
@@ -134,7 +134,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 37382,גופיית אוברסייז לאקסי &#8211; לבנה,https://www.princessafashion.com/shop/clothes/shirts/tops/oversize-sleeveless-laxi-white/,109.00,109.00,0,,2026-10-27,2026-12-19,,2026-12-19
 37641,תיק חוף ענק עוגן &#8211; בז׳,https://www.princessafashion.com/shop/accesories/bags/anchor-beach-bag-beige/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
 37648,פראו מילוס יהלומים &#8211; שחור,https://www.princessafashion.com/shop/beach-clothes/pereo/pereo-stons-milos-black/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
-37649,פראו מילוס יהלומים &#8211; לבן,https://www.princessafashion.com/shop/beach-clothes/pereo/pereo-stons-milos-white/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
+37649,פראו מילוס יהלומים &#8211; לבן,https://www.princessafashion.com/shop/clothes/white-collection/pereo-stons-milos-white/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
 37652,פראו פארוס &#8211; בז׳ פסים מוזהב,https://www.princessafashion.com/shop/beach-clothes/pereo/pereo-paros-beige-w-stripes/,79.00,79.00,0,,2026-10-27,2026-12-19,,2026-12-19
 37653,פראו מיני שחור,https://www.princessafashion.com/shop/beach-clothes/pereo/mini-pereo-black/,49.00,49.00,0,,2026-10-27,2026-12-19,,2026-12-19
 37662,בגד ים שלם רויאל פרינסס &#8211; חום נצנצים &#8211; Royal Princess,https://www.princessafashion.com/shop/swimwear/shapewear-swimwear/onepiece-swimwear-royal-princess-brown/,389.00,649.00,1,40,2026-10-27,2026-12-19,2026-10-27,
@@ -227,7 +227,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 48341,סריג פרוטי &#8211; בז׳,https://www.princessafashion.com/shop/clothes/shirts/knitwear/long-sleeave-knitwear-fruity-beige/,129.00,229.00,1,44,2026-10-27,2026-12-14,2026-10-27,
 48360,מכנס ארוך דמוי עור שחף &#8211; שמנת,https://www.princessafashion.com/shop/clothes/pants/faux-leather-pants/faux-leather-long-pants-shachaf-off-white/,199.00,299.00,1,33,2026-10-27,2026-12-19,2026-10-27,
 48366,חולצת אליה כריות &#8211; כחולה,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/long-sleeve-elia-blue/,249.00,249.00,0,,2026-10-27,2026-12-19,,2026-12-19
-48377,מכנס דמוי עור ארוך מייסון &#8211; שמנת,https://www.princessafashion.com/shop/clothes/pants/faux-leather-pants/faux-leather-long-pants-mayson-off-white/,429.00,429.00,0,,2026-10-27,2026-12-19,,2026-12-19
+48377,מכנס דמוי עור ארוך מייסון &#8211; שמנת,https://www.princessafashion.com/shop/clothes/pants/long-pants/faux-leather-long-pants-mayson-off-white/,429.00,429.00,0,,2026-10-27,2026-12-19,,2026-12-19
 48382,מכנס ארוך טוי ווש &#8211; אפור בהיר,https://www.princessafashion.com/shop/clothes/pants/long-pants/long-pants-toy-wash-grey/,339.00,339.00,0,,2026-10-27,2026-12-19,,2026-12-19
 48657,חולצת בייסיק שרוול ארוך סירי &#8211; אפורה,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/long-sleeve-siri-grey/,159.00,159.00,0,,2026-10-27,2026-12-19,,2026-12-19
 48658,חולצת בייסיק שרוול ארוך סירי &#8211; בז׳,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/long-sleeve-siri-beige/,159.00,159.00,0,,2026-10-27,2026-12-19,,2026-12-19
@@ -242,7 +242,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 49463,חליפת מכנס סריג סיארה &#8211; בז׳,https://www.princessafashion.com/shop/clothes/suits/pants-suits/knit-pants-suit-siara-beige/,299.00,389.00,1,23,2026-10-27,2026-12-19,2026-10-27,
 49483,חולצת רמירז &#8211; בז׳,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/shirt-ramirez-beige/,149.00,149.00,0,,2026-10-27,2026-12-19,,2026-12-19
 49689,חליפת מכנס פבונה &#8211; חומה,https://www.princessafashion.com/shop/clothes/suits/pants-suits/pants-suit-fabona-brown/,389.00,389.00,0,,2026-10-27,2026-12-19,,2026-12-19
-50124,מכנס ארוך דמוי עור לורן &#8211; שמנת,https://www.princessafashion.com/shop/clothes/pants/faux-leather-pants/faux-leather-long-pants-lauren-off-white/,399.00,399.00,0,,2026-10-27,2026-12-19,,2026-12-19
+50124,מכנס ארוך דמוי עור לורן &#8211; שמנת,https://www.princessafashion.com/shop/clothes/pants/long-pants/faux-leather-long-pants-lauren-off-white/,399.00,399.00,0,,2026-10-27,2026-12-19,,2026-12-19
 50126,ג׳קט דמוי עור אוליביה &#8211; שחור,https://www.princessafashion.com/shop/clothes/jackets/faux-leather-jacket-olivia-black/,379.00,379.00,0,,2026-10-27,2026-12-19,,2026-12-19
 50715,חליפת מכנס סאטן זנדיאה &#8211; לבנה,https://www.princessafashion.com/shop/clothes/suits/pants-suits/satin-pants-suit-zandea-white/,259.00,439.00,1,41,2026-10-27,2026-12-19,2026-10-27,
 50723,חליפת מכנס סאטן נאנה &#8211; שמפניה,https://www.princessafashion.com/shop/clothes/suits/pants-suits/pants-suit-nana-champaign/,499.00,499.00,0,,2026-10-27,2026-12-19,,2026-12-19
@@ -405,7 +405,7 @@ product_id,title,url,price,compare_at,on_sale,discount_pct,first_seen,last_seen,
 59964,שמלת חוף מקסי טומזו &#8211; סגול כחול,https://www.princessafashion.com/shop/clothes/dresses/maxi-dresses/beach-maxi-dress-tomzo-purple-blue/,389.00,389.00,0,,2026-10-27,2026-12-19,,2026-12-19
 60012,חולצת פסים ריף &#8211; בז׳ כחול,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/stripes-shirt-reef-beige-blue/,239.00,239.00,0,,2026-10-27,2026-12-19,,2026-12-19
 60016,חולצת פסים ריף &#8211; בז׳ חום,https://www.princessafashion.com/shop/clothes/shirts/basic-shirts/stripes-shirt-reef-beige-brown/,239.00,239.00,0,,2026-10-27,2026-12-19,,2026-12-19
-60028,מכנס ג׳ינס קצר פולי &#8211; לבן,https://www.princessafashion.com/shop/clothes/pants/jeans-pants/short-jeans-pants-poli-white/,329.00,329.00,0,,2026-10-27,2026-12-19,,2026-12-19
+60028,מכנס ג׳ינס קצר פולי &#8211; לבן,https://www.princessafashion.com/shop/clothes/pants/short-pants/short-jeans-pants-poli-white/,329.00,329.00,0,,2026-10-27,2026-12-19,,2026-12-19
 60693,גופייה קשירה נואר &#8211; שחורה,https://www.princessafashion.com/shop/clothes/shirts/tops/sleeveless-nuar-black/,229.00,229.00,0,,2026-10-27,2026-12-19,,2026-12-19
 60697,גופייה קשירה נואר &#8211; כחולה,https://www.princessafashion.com/shop/clothes/shirts/tops/sleeveless-nuar-blue/,229.00,229.00,0,,2026-10-27,2026-12-19,,2026-12-19
 60705,מכנס חצאית מיני ג׳ינס ג׳סי &#8211; כחול,https://www.princessafashion.com/shop/clothes/pants/jeans-pants/short-pants-mini-skirt-jessi-blue/,329.00,329.00,0,,2026-10-27,2026-12-19,,2026-12-19
