@@ -166,6 +166,40 @@ class TrackerTest(unittest.TestCase):
             t2 = archive.todays_targets("2026-01-01")
         self.assertEqual(len(t2), len(t) - 1)
 
+    def test_store_that_worked_before_is_asked_again_in_the_same_run(self):
+        # Betili, 18 Dec 2026: HTTP 571 in the day's only collection, so the day is missing for it.
+        stores = [{"id": i, "platform": "shopify", "base": "https://" + i} for i in ("was-ok", "never", "robots", "still-down", "fine")]
+        for i in ("was-ok", "robots", "still-down", "fine"):
+            collect.merge(i, [{"product_id": "1", "title": "A", "url": "u", "price": 1, "compare_at": 2}], "2026-01-01")
+        calls, waits = [], []
+
+        def fetch(http, base):
+            calls.append(base)
+            if base == "https://robots":
+                raise PermissionError("robots.txt disallows /products.json")
+            if base in ("https://never", "https://still-down") or (base == "https://was-ok" and calls.count(base) == 1):
+                raise RuntimeError("571")
+            return [{"product_id": "1", "title": "A", "url": "u", "price": 1, "compare_at": 2}]
+
+        with mock.patch.dict(collect.FETCHERS, {"shopify": fetch}), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            results = [collect.run_store(s, "2026-01-02") for s in stores]
+            out = collect.retry_failed(stores, results, "2026-01-02", waits=(5, 15), sleep=waits.append)
+        self.assertEqual(waits, [300, 900])
+        by = {r["id"]: r for r in out}
+        self.assertEqual([r["id"] for r in out], [s["id"] for s in stores])  # the order of stores.json is kept
+        self.assertEqual((by["was-ok"]["status"], by["was-ok"]["tries"], by["was-ok"]["first_error"]), ("ok", 2, "RuntimeError: 571"))
+        self.assertEqual(common.read_csv(collect.CURRENT / "was-ok.csv")[0]["last_seen"], "2026-01-02")
+        self.assertEqual((by["still-down"]["status"], by["still-down"]["tries"]), ("error", 3))
+        self.assertEqual(calls.count("https://never"), 1)   # never gave data: not asked again
+        self.assertEqual(calls.count("https://robots"), 1)  # refused by robots.txt: not asked again
+        self.assertEqual(calls.count("https://fine"), 1)
+        self.assertNotIn("tries", by["fine"])
+
+    def test_nothing_failed_means_no_wait(self):
+        waits = []
+        out = collect.retry_failed([{"id": "s"}], [{"id": "s", "status": "ok"}], "2026-01-02", sleep=waits.append)
+        self.assertEqual((out, waits), ([{"id": "s", "status": "ok"}], []))
+
     def test_report_runs(self):
         stores = [{"id": "s", "name": "S", "category": "c", "platform": "shopify", "base": "https://x", "note": "n"}]
         collect.merge("s", [{"product_id": "1", "title": "A", "url": "u", "price": 1, "compare_at": 2}], common.today())
