@@ -11,7 +11,7 @@
  {
   "id": "megasport",
   "platform": "shopify",
-  "seen": 1675,
+  "seen": 1674,
   "on_sale": 903,
   "changes": 0,
   "status": "ok",
@@ -67,9 +67,9 @@
   "platform": "woocommerce",
   "seen": 321,
   "on_sale": 57,
-  "changes": 3,
+  "changes": 0,
   "status": "ok",
-  "seconds": 14
+  "seconds": 12
  },
  {
   "id": "princessa",
@@ -78,7 +78,7 @@
   "on_sale": 143,
   "changes": 0,
   "status": "ok",
-  "seconds": 13
+  "seconds": 14
  },
  {
   "id": "idigital",
@@ -117,7 +117,7 @@
   "platform": "shopify",
   "seen": 21216,
   "on_sale": 7216,
-  "changes": 49,
+  "changes": 0,
   "status": "ok",
   "seconds": 86
  },
@@ -160,9 +160,9 @@
   "platform": "magento",
   "seen": 5616,
   "on_sale": 4265,
-  "changes": 57,
+  "changes": 0,
   "status": "ok",
-  "seconds": 31
+  "seconds": 29
  },
  {
   "id": "ahava",
@@ -178,7 +178,7 @@
   "platform": "shopify",
   "seen": 5589,
   "on_sale": 3459,
-  "changes": 4,
+  "changes": 0,
   "status": "ok",
   "seconds": 23
  },
