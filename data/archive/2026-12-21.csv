@@ -1589,3 +1589,19 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-21,fox,15175961903474,https://fox.co.il/products/6628779401,2026-11-16,submitted,spn2-7fe9e7ef08f351090a8778e27c4bf928a8f13c33,2026-12-21T21:03:40
 2026-12-21,homecenter,8114863145207,https://www.homecenter.co.il/products/1667395395261,2026-10-27,submitted,spn2-a280e798751ca13ed8ed7b60ebc2631458921f81,2026-12-21T21:03:40
 2026-12-21,homecenter,9917024895223,https://www.homecenter.co.il/products/1771851183963,2026-10-27,submitted,spn2-1295a0699b65bc1cffbb0ab2943d3aecbcc17d36,2026-12-21T21:04:14
+2026-12-21,homecenter,8112177447159,https://www.homecenter.co.il/products/7074400713,2026-10-27,error:you need to be logged in to use save page now.,,2026-12-21T21:09:08
+2026-12-21,homecenter,9942533669111,https://www.homecenter.co.il/products/1771419704456,2026-10-27,error:you need to be logged in to use save page now.,,2026-12-21T21:09:27
+2026-12-21,homecenter,9734564741367,https://www.homecenter.co.il/products/1719824370882,2026-10-27,submitted,spn2-e7fdc11306dc705080006f960f54da83f01dad48,2026-12-21T21:09:32
+2026-12-21,homecenter,10028635717879,https://www.homecenter.co.il/products/1764227875308,2026-10-27,submitted,spn2-288f881febd23d31fde2174b89fc1b75bc906eb2,2026-12-21T21:09:39
+2026-12-21,fox,15139617505650,https://fox.co.il/products/6275319400,2026-11-16,http-503,,2026-12-21T21:09:52
+2026-12-21,foxhome,8617486745750,https://www.foxhome.co.il/products/0334109996,2026-12-07,http-503,,2026-12-21T21:09:52
+2026-12-21,homecenter,8165154521335,https://www.homecenter.co.il/products/4040000487,2026-10-27,submitted,spn2-bee1670325b399882e2a38d5b72503d0bbe078a4,2026-12-21T21:14:32
+2026-12-21,homecenter,8272796713207,https://www.homecenter.co.il/products/1690890527016,2026-10-27,submitted,spn2-b4ddd714b84a144bd59a828fe0cf49a3f6736033,2026-12-21T21:14:33
+2026-12-21,fox,14620500918642,https://fox.co.il/products/khvltsh-lbnh-2,2026-11-16,submitted,spn2-3fbf5395c0015099325f9b44c03d20362b0670a7,2026-12-21T21:14:33
+2026-12-21,homecenter,8112107553015,https://www.homecenter.co.il/products/3038608115,2026-10-27,http-503,,2026-12-21T21:15:37
+2026-12-21,homecenter,9914354172151,https://www.homecenter.co.il/products/1771853206066,2026-10-27,http-503,,2026-12-21T21:15:47
+2026-12-21,megasport,8622758953096,https://www.megasport.co.il/products/hih007942030051,2026-10-27,http-503,,2026-12-21T21:16:09
+2026-12-21,homecenter,8112148578551,https://www.homecenter.co.il/products/5252813299,2026-10-27,http-503,,2026-12-21T21:16:18
+2026-12-21,fox,15163932082546,https://fox.co.il/products/5318949400,2026-11-16,http-503,,2026-12-21T21:16:18
+2026-12-21,homecenter,8112184983799,https://www.homecenter.co.il/products/8081113914,2026-10-27,http-503,,2026-12-21T21:16:31
+2026-12-21,homecenter,8114803179767,https://www.homecenter.co.il/products/2020205257,2026-10-27,http-503,,2026-12-21T21:21:46
