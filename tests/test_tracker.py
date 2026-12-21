@@ -840,6 +840,38 @@ class SnapshotCheckTest(unittest.TestCase):
                 self.assertEqual(sorted(t["product_id"] for t in got), ["1", "5"])
                 self.assertEqual(len(snapshots.pick_sample(1, "2026-10-27", "2026-11-25")), 1)
 
+    def test_store_without_a_day_one_discount_is_sampled_by_its_longest_discounts(self):
+        from checks import snapshots
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            row = dict(title="", price="5.00", compare_at="9.00", on_sale="1", discount_pct="44",
+                       first_seen="2026-10-27", last_seen="2026-12-20", sale_since="2026-12-13", last_full_price_seen="")
+            cur = [dict(row, product_id="1", url="https://s/1"),
+                   dict(row, product_id="2", url="https://s/2", sale_since="2026-12-01"),   # the longest
+                   dict(row, product_id="3", url="https://s/3", sale_since="2026-12-01"),   # submitted before this discount began
+                   dict(row, product_id="4", url="https://s/4", sale_since="2026-11-02"),   # never submitted
+                   dict(row, product_id="5", url="https://s/5", sale_since="2026-11-02", on_sale="0"),
+                   dict(row, product_id="6", url="https://s/6", sale_since="2026-12-04")]
+            common.write_csv(d / "cur" / "s.csv", cur, common.CURRENT_FIELDS)
+            log = lambda day, ids: common.write_csv(d / "log" / f"{day}.csv", [dict(
+                date=day, store="s", product_id=p, url=f"https://s/{p}", sale_since="", result="submitted", job_id="j" + p,
+                submitted_at="") for p in ids], archive.LOG_FIELDS)
+            log("2026-11-20", "35")
+            log("2026-12-19", "126")
+            with mock.patch.object(snapshots, "CURRENT", d / "cur"), mock.patch.object(snapshots, "ARCHIVE_LOG", d / "log"), \
+                    mock.patch.object(snapshots, "load_stores", lambda: [{"id": "s"}]):
+                got = snapshots.pick_sample(2, "2026-10-27", "2026-12-20")
+                self.assertEqual([t["product_id"] for t in got], ["2", "6"])
+                self.assertEqual([t["since"] for t in got], ["2026-12-01", "2026-12-04"])
+                self.assertEqual(got[0]["job_id"], "j2")
+                # one day-one discount with a submitted page is enough for the store to be sampled the usual way
+                cur.append(dict(row, product_id="7", url="https://s/7", sale_since="2026-10-27"))
+                common.write_csv(d / "cur" / "s.csv", cur, common.CURRENT_FIELDS)
+                log("2026-12-20", "7")
+                got = snapshots.pick_sample(2, "2026-10-27", "2026-12-20")
+                self.assertEqual([t["product_id"] for t in got], ["7"])
+                self.assertNotIn("since", got[0])
+
     def test_newest_copy_comes_with_its_stored_size(self):
         from checks import snapshots
 

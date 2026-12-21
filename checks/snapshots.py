@@ -106,18 +106,27 @@ def pick_sample(per_store: int, first_day: str, last_day: str) -> list[dict]:
     """Per store, the products on sale since the first day of tracking and still seen on the last
     one, whose page we submitted at least once.
 
+    A store that has no such product (its discounts all ended and restarted, as at Deal Cosmetics)
+    is sampled by its longest-running discounts instead: those whose page we submitted since the
+    discount began, oldest discount first. Their rows carry `since`, the day the discount began;
+    a copy older than that would show another price.
+
     The choice is fixed (by a hash of the URL), so two runs check the same pages."""
     submitted: dict[str, tuple[str, str]] = {}  # url -> (day, job id) of the last accepted request
     for f in sorted(ARCHIVE_LOG.glob("*.csv")):
         for r in read_csv(f):
             if r["result"] in ("submitted", "saved", "recent"):
                 submitted[r["url"]] = (r["date"], r.get("job_id", ""))
+    shuffle = lambda r: hashlib.md5(r["url"].encode()).hexdigest()
     out = []
     for s in load_stores():
-        rows = [r for r in read_csv(CURRENT / f"{s['id']}.csv")
-                if r["on_sale"] == "1" and r["sale_since"] == first_day and r["last_seen"] == last_day
-                and r["url"] in submitted]
-        rows.sort(key=lambda r: hashlib.md5(r["url"].encode()).hexdigest())
+        live = [r for r in read_csv(CURRENT / f"{s['id']}.csv")
+                if r["on_sale"] == "1" and r["last_seen"] == last_day and r["url"] in submitted]
+        rows = sorted((r for r in live if r["sale_since"] == first_day), key=shuffle)
+        if not rows:
+            rows = sorted((dict(r, since=r["sale_since"]) for r in live
+                           if r["sale_since"] and submitted[r["url"]][0] >= r["sale_since"]),
+                          key=lambda r: (r["sale_since"], shuffle(r)))
         out += [dict(r, store=s["id"], submitted=submitted[r["url"]][0], job_id=submitted[r["url"]][1]) for r in rows[:per_store]]
     return out
 
@@ -445,6 +454,11 @@ def main(argv: list[str]) -> int:
     first_day = days[0]
     sample = pick_sample(per_store, first_day, days[-1])
     print(f"{len(sample)} pages to check: on sale every day from {first_day} to {days[-1]}", flush=True)
+    younger = {t["store"]: min(x["since"] for x in sample if x["store"] == t["store"]) for t in sample if t.get("since")}
+    note = ("Stores with no discount running since the first day, sampled by their longest-running discounts: "
+            + ", ".join(f"{k} (since {v})" for k, v in younger.items()) + ".") if younger else ""
+    if note:
+        print(note, flush=True)
     s = requests.Session()
     s.headers["User-Agent"] = USER_AGENT
     histories: dict[str, list[dict]] = {}
@@ -452,7 +466,7 @@ def main(argv: list[str]) -> int:
     for t in sample:
         res, ctx, ts, price, before = "none", "", "", "", ""
         try:
-            ts, size = latest_snapshot(s, t["url"], first_day)
+            ts, size = latest_snapshot(s, t["url"], t.get("since", first_day))
             time.sleep(DELAY)
             if size:
                 sizes.setdefault(t["store"], []).append(size)
@@ -476,7 +490,7 @@ def main(argv: list[str]) -> int:
     summary = ["| store | " + " | ".join(k for k in ("both", "both?", "price", "before", "before?", "neither", "none", "no-data", "failed")) + " |", "|---|---|---|---|---|---|---|---|---|---|"]
     for store, c in totals.items():
         summary.append(f"| {store} | " + " | ".join(str(c.get(k, 0)) for k in ("both", "both?", "price", "before", "before?", "neither", "none", "no-data", "failed")) + " |")
-    text = "\n".join(["## Archived snapshots against the data", ""] + summary + [""] + head + lines) + "\n"
+    text = "\n".join(["## Archived snapshots against the data", ""] + summary + [""] + ([note, ""] if note else []) + head + lines) + "\n"
     for t in unweighed_pages(per_store, set(sizes)):  # stores the sample above could not weigh
         try:
             _, size = latest_snapshot(s, t["url"], first_day)
