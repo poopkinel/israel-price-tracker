@@ -1280,3 +1280,6 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-24,homecenter,8112200089847,https://www.homecenter.co.il/products/8081614819,2026-10-27,submitted,spn2-e0dae4770887b0ca3c0a791946bca76d30518335,2026-12-24T14:06:30
 2026-12-24,fox,15127720460658,https://fox.co.il/products/6108285816,2026-11-16,http-503,,2026-12-24T14:06:35
 2026-12-24,homecenter,8112208806135,https://www.homecenter.co.il/products/9029207264,2026-10-27,submitted,spn2-b41027fcc4c75bd58aaf5a11eb35b3e7946e86e5,2026-12-24T14:07:12
+2026-12-24,homecenter,9595077853431,https://www.homecenter.co.il/products/7575707750,2026-10-27,http-503,,2026-12-24T14:08:52
+2026-12-24,foxhome,8354784837782,https://www.foxhome.co.il/products/0173175800,2026-12-07,submitted,spn2-a4f4361cacd342c0ba33c743d6209e252c01d842,2026-12-24T14:08:58
+2026-12-24,commeilfaut,8485812535384,https://comme-il-faut.com/products/1810-coat,2026-10-27,submitted,spn2-a84c15a539db152526d55843b10f6d8914448d99,2026-12-24T14:08:59
