@@ -3451,3 +3451,5 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-23,homecenter,8114833096951,https://www.homecenter.co.il/products/7272200248,2026-10-27,error:ConnectTimeout,,2026-12-24T00:41:43
 2026-12-23,homecenter,8112016326903,https://www.homecenter.co.il/products/1112010400,2026-10-27,error:ConnectionError,,2026-12-24T00:42:55
 2026-12-23,megasport,8861655302280,https://www.megasport.co.il/products/adjv9683,2026-10-27,error:ConnectTimeout,,2026-12-24T00:44:33
+2026-12-23,ronenchen,8173950402605,https://ronenchen.co.il/products/חולצת-לימור,2026-10-27,error:ConnectTimeout,,2026-12-24T00:52:55
+2026-12-23,ronenchen,8173994836013,https://ronenchen.co.il/products/חצאית-איילין,2026-10-27,error:ConnectionError,,2026-12-24T01:02:39
