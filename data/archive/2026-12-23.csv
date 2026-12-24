@@ -3454,3 +3454,14 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-23,ronenchen,8173950402605,https://ronenchen.co.il/products/חולצת-לימור,2026-10-27,error:ConnectTimeout,,2026-12-24T00:52:55
 2026-12-23,ronenchen,8173994836013,https://ronenchen.co.il/products/חצאית-איילין,2026-10-27,error:ConnectionError,,2026-12-24T01:02:39
 2026-12-23,ronenchen,8210477187117,https://ronenchen.co.il/products/תיק-עור-טסה,2026-10-27,error:ConnectTimeout,,2026-12-24T01:31:09
+2026-12-23,ronenchen,8214836576301,https://ronenchen.co.il/products/מכנסי-דילן-pants,2026-10-27,submitted,spn2-770869fc718bc3cff499b66d359c30568ea40760,2026-12-24T02:01:15
+2026-12-23,gertrud,8808974024886,https://gertrudshop.com/products/מכנסי-ניקו-pt,2026-10-27,submitted,spn2-d1dfd1fb181d979d92745d26f657f8fd7e9551e6,2026-12-24T02:01:36
+2026-12-23,homecenter,9757615128823,https://www.homecenter.co.il/products/1651651700,2026-10-27,submitted,spn2-dc2272afff6e6dc86d51d7e7103089f75d1db360,2026-12-24T02:01:36
+2026-12-23,dealcosmetics,9062619939075,https://www.dealcosmetics.co.il/products/axis-y-dark-spot-correcting-glow-toner-125ml,2026-12-02,submitted,spn2-93d920865000ea609d1c0c51144a25c8ea945458,2026-12-24T02:02:09
+2026-12-23,homecenter,10092476727543,https://www.homecenter.co.il/products/1788338923621,2026-10-27,submitted,spn2-55147aa4be7d0b864e99ce61c0456470a1ec87c4,2026-12-24T02:02:11
+2026-12-23,homecenter,8272792584439,https://www.homecenter.co.il/products/1675177353940,2026-10-27,submitted,spn2-588db5fc09cf065e6b76aac6cf8e5cad8119e78a,2026-12-24T02:02:15
+2026-12-23,gadgetline,10278883819814,https://www.gadgetline.co.il/products/picnic-carrying-basket-with-folding-table-eshel-model,2026-10-27,submitted,spn2-e4d44209e202411e0ee02b87d3f7911d20818f19,2026-12-24T02:03:46
+2026-12-23,foxhome,8353642283158,https://www.foxhome.co.il/products/0290740300,2026-12-07,submitted,spn2-0fa126168729dc7e742d84dcfe60a247f51f2175,2026-12-24T02:03:46
+2026-12-23,homecenter,9686285648119,https://www.homecenter.co.il/products/9091607185,2026-10-27,submitted,spn2-08755f686dbb86afcd749c0b8353372673c73500,2026-12-24T02:03:46
+2026-12-23,homecenter,9862533480695,https://www.homecenter.co.il/products/1765206017786,2026-10-27,submitted,spn2-6887a7eda765116cd67db694efb6d60dc7bf3120,2026-12-24T02:04:09
+2026-12-23,homecenter,8104877687031,https://www.homecenter.co.il/products/8560307123,2026-10-27,submitted,spn2-6cee79d8fe81427f2abb129cd120d5fbb4a4c29d,2026-12-24T02:04:10
