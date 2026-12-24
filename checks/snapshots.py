@@ -4,7 +4,9 @@ for that day appear on the saved page.
 
 Read-only: prints a table to the job log (and to the GitHub job summary); writes nothing to data/.
 It talks only to web.archive.org, never to the stores. Run it from the manual workflow
-"check archived snapshots" or locally:  python -m checks.snapshots [per_store]
+"check archived snapshots" or locally:  python -m checks.snapshots [per_store] [store ...]
+Store ids after the number limit the check to those stores (a large sample of one store fits in
+the workflow's 30 minutes; a large sample of all of them does not).
 
 How to read the result
   both     the price and the "before" price of that day are both on the saved page
@@ -102,7 +104,7 @@ def price_on(history: list[dict], product_id: str, day: str) -> tuple[str, str]:
     return out
 
 
-def pick_sample(per_store: int, first_day: str, last_day: str) -> list[dict]:
+def pick_sample(per_store: int, first_day: str, last_day: str, only: set[str] | None = None) -> list[dict]:
     """Per store, the products on sale since the first day of tracking and still seen on the last
     one, whose page we submitted at least once.
 
@@ -111,7 +113,8 @@ def pick_sample(per_store: int, first_day: str, last_day: str) -> list[dict]:
     discount began, oldest discount first. Their rows carry `since`, the day the discount began;
     a copy older than that would show another price.
 
-    The choice is fixed (by a hash of the URL), so two runs check the same pages."""
+    The choice is fixed (by a hash of the URL), so two runs check the same pages. `only` limits the
+    sample to the named stores."""
     submitted: dict[str, tuple[str, str]] = {}  # url -> (day, job id) of the last accepted request
     for f in sorted(ARCHIVE_LOG.glob("*.csv")):
         for r in read_csv(f):
@@ -120,6 +123,8 @@ def pick_sample(per_store: int, first_day: str, last_day: str) -> list[dict]:
     shuffle = lambda r: hashlib.md5(r["url"].encode()).hexdigest()
     out = []
     for s in load_stores():
+        if only and s["id"] not in only:
+            continue
         live = [r for r in read_csv(CURRENT / f"{s['id']}.csv")
                 if r["on_sale"] == "1" and r["last_seen"] == last_day and r["url"] in submitted]
         rows = sorted((r for r in live if r["sale_since"] == first_day), key=shuffle)
@@ -169,12 +174,12 @@ def latest_snapshot(session, url: str, since: str) -> tuple[str, int]:
     return ts, int(length) if str(length).isdigit() else 0
 
 
-def unweighed_pages(per_store: int, weighed: set[str]) -> list[dict]:
+def unweighed_pages(per_store: int, weighed: set[str], only: set[str] | None = None) -> list[dict]:
     """Per store that has no weighed copy yet (no product on sale since the first day, or none of
     them saved): some on-sale pages, in the same fixed order, to weigh whatever copy exists."""
     out = []
     for s in load_stores():
-        if s["id"] in weighed:
+        if s["id"] in weighed or (only and s["id"] not in only):
             continue
         rows = [r for r in read_csv(CURRENT / f"{s['id']}.csv") if r["on_sale"] == "1" and r.get("url")]
         rows.sort(key=lambda r: hashlib.md5(r["url"].encode()).hexdigest())
@@ -450,9 +455,14 @@ def main(argv: list[str]) -> int:
     if argv and argv[0] == "break":
         return break_main(argv[1:])
     per_store = int(argv[0]) if argv else 4
+    only = set(argv[1:]) or None
+    unknown = (only or set()) - {s["id"] for s in load_stores()}
+    if unknown:
+        print("unknown store id: " + ", ".join(sorted(unknown)), flush=True)
+        return 2
     days = sorted(f.stem for f in RUNS.glob("*.json"))  # the days a collection ran
     first_day = days[0]
-    sample = pick_sample(per_store, first_day, days[-1])
+    sample = pick_sample(per_store, first_day, days[-1], only)
     print(f"{len(sample)} pages to check: on sale every day from {first_day} to {days[-1]}", flush=True)
     younger = {t["store"]: min(x["since"] for x in sample if x["store"] == t["store"]) for t in sample if t.get("since")}
     note = ("Stores with no discount running since the first day, sampled by their longest-running discounts: "
@@ -491,7 +501,7 @@ def main(argv: list[str]) -> int:
     for store, c in totals.items():
         summary.append(f"| {store} | " + " | ".join(str(c.get(k, 0)) for k in ("both", "both?", "price", "before", "before?", "neither", "none", "no-data", "failed")) + " |")
     text = "\n".join(["## Archived snapshots against the data", ""] + summary + [""] + ([note, ""] if note else []) + head + lines) + "\n"
-    for t in unweighed_pages(per_store, set(sizes)):  # stores the sample above could not weigh
+    for t in unweighed_pages(per_store, set(sizes), only):  # stores the sample above could not weigh
         try:
             _, size = latest_snapshot(s, t["url"], first_day)
             if size:

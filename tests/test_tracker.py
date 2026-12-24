@@ -871,6 +871,9 @@ class SnapshotCheckTest(unittest.TestCase):
                 got = snapshots.pick_sample(2, "2026-10-27", "2026-12-20")
                 self.assertEqual([t["product_id"] for t in got], ["7"])
                 self.assertNotIn("since", got[0])
+                # store ids given after the number limit the sample to those stores
+                self.assertEqual(len(snapshots.pick_sample(2, "2026-10-27", "2026-12-20", {"s"})), 1)
+                self.assertEqual(snapshots.pick_sample(2, "2026-10-27", "2026-12-20", {"other"}), [])
 
     def test_newest_copy_comes_with_its_stored_size(self):
         from checks import snapshots
@@ -963,6 +966,7 @@ class SnapshotCheckTest(unittest.TestCase):
                     mock.patch.object(snapshots, "load_stores", lambda: [{"id": "a"}, {"id": "b"}, {"id": "never-collected"}]):
                 got = snapshots.unweighed_pages(5, {"a"})
                 self.assertEqual(sorted(t["url"] for t in got), ["https://b/1", "https://b/2"])
+                self.assertEqual({t["store"] for t in snapshots.unweighed_pages(5, set(), {"a"})}, {"a"})
                 self.assertEqual(len(snapshots.unweighed_pages(1, set())), 2)
 
 
