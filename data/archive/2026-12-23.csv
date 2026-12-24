@@ -3445,3 +3445,9 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-23,homecenter,8112134619383,https://www.homecenter.co.il/products/5150615560,2026-10-27,submitted,spn2-15d421b50119a9b58204c912702aaa3506b16ada,2026-12-24T00:29:06
 2026-12-23,fox,15139604070770,https://fox.co.il/products/5123090200,2026-11-16,submitted,spn2-dc4d816646332aece3ce8d73763a9df644c40f2c,2026-12-24T00:29:06
 2026-12-23,foxhome,8335068299414,https://www.foxhome.co.il/products/0304599956,2026-12-07,submitted,spn2-3bc55db0e555122949b36080e601b3fa5c7a78ca,2026-12-24T00:29:06
+2026-12-23,homecenter,9782680813815,https://www.homecenter.co.il/products/5150100002,2026-10-27,error:ConnectTimeout,,2026-12-24T00:39:24
+2026-12-23,dealcosmetics,9179442807043,https://www.dealcosmetics.co.il/products/vt-hydrating-kit,2026-12-02,error:ConnectTimeout,,2026-12-24T00:40:32
+2026-12-23,homecenter,9960520646903,https://www.homecenter.co.il/products/1720690412781,2026-10-27,error:ConnectTimeout,,2026-12-24T00:41:06
+2026-12-23,homecenter,8114833096951,https://www.homecenter.co.il/products/7272200248,2026-10-27,error:ConnectTimeout,,2026-12-24T00:41:43
+2026-12-23,homecenter,8112016326903,https://www.homecenter.co.il/products/1112010400,2026-10-27,error:ConnectionError,,2026-12-24T00:42:55
+2026-12-23,megasport,8861655302280,https://www.megasport.co.il/products/adjv9683,2026-10-27,error:ConnectTimeout,,2026-12-24T00:44:33
