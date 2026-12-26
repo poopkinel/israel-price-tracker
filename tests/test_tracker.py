@@ -598,6 +598,33 @@ class PausedHostTest(unittest.TestCase):
         self.assertFalse(archive.unreachable("http-403"))  # a refusal is an answer and still counts towards giving up
         self.assertFalse(archive.unreachable("rate-limited"))
 
+    def test_run_that_ends_during_a_stop_does_not_blame_paused_sites(self):
+        # as on 25 Dec 2026: a 503, then a page sent before it is taken ("answers again"), and the run's
+        # time ends inside the 5-minute stop; the job log said "5907 pages of paused sites were not submitted"
+        both = archive.threading.Barrier(2, timeout=5)
+
+        def answer(url, n):
+            if len(saver.asked) <= 2:
+                both.wait()
+            if url.endswith("/p0"):
+                return ("http-503", "")
+            for _ in range(500):  # answered only after the 503 is logged
+                if self.log.exists() and "http-503" in self.log.read_text():
+                    break
+                archive.threading.Event().wait(0.01)
+            return ("submitted", "j")
+
+        saver = FakeSaver(answer)
+        out = io.StringIO()
+        with mock.patch.object(archive.time, "time", lambda: 1000.0), contextlib.redirect_stdout(out), \
+                mock.patch.object(archive.time, "sleep"):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", 1000.0 + 60, workers=2)
+        self.assertEqual(counts, {"http-503": 1, "submitted": 1})
+        self.assertIn("answers again", out.getvalue())
+        self.assertIn("the run's time was over during a stop", out.getvalue())
+        self.assertIn("43 pages stay due", out.getvalue())
+        self.assertNotIn("paused sites", out.getvalue())
+
     def test_archive_that_never_answers_costs_a_few_requests_and_ends_with_the_runs_time(self):
         saver = FakeSaver(lambda url, n: ("error:ConnectionError", ""))
         counts = self.run_with_clock(saver, minutes=300)

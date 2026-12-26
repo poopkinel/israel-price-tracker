@@ -552,6 +552,9 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
         print(f"the account's daily limit was not lifted before the run's time was over; {len(pending)} pages stay due", flush=True)
     elif pending and down["strikes"]:
         print(f"the Wayback Machine did not answer until the run's time was over; {len(pending)} pages stay due", flush=True)
+    elif pending and down["until"] > time.time():
+        # a page sent before the stop was answered meanwhile, so the strikes are back at zero, but the stop still ran
+        print(f"the run's time was over during a stop after the Wayback Machine did not answer; {len(pending)} pages stay due", flush=True)
     elif pending and not saver.stop.is_set():
         print(f"{len(pending)} pages of paused sites were not submitted; they stay due", flush=True)
     if outcomes:
