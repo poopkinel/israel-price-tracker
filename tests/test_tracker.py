@@ -166,6 +166,40 @@ class TrackerTest(unittest.TestCase):
             t2 = archive.todays_targets("2026-01-01")
         self.assertEqual(len(t2), len(t) - 1)
 
+    def test_store_that_worked_before_is_asked_again_in_the_same_run(self):
+        # Betili, 18 Dec 2026: HTTP 571 in the day's only collection, so the day is missing for it.
+        stores = [{"id": i, "platform": "shopify", "base": "https://" + i} for i in ("was-ok", "never", "robots", "still-down", "fine")]
+        for i in ("was-ok", "robots", "still-down", "fine"):
+            collect.merge(i, [{"product_id": "1", "title": "A", "url": "u", "price": 1, "compare_at": 2}], "2026-01-01")
+        calls, waits = [], []
+
+        def fetch(http, base):
+            calls.append(base)
+            if base == "https://robots":
+                raise PermissionError("robots.txt disallows /products.json")
+            if base in ("https://never", "https://still-down") or (base == "https://was-ok" and calls.count(base) == 1):
+                raise RuntimeError("571")
+            return [{"product_id": "1", "title": "A", "url": "u", "price": 1, "compare_at": 2}]
+
+        with mock.patch.dict(collect.FETCHERS, {"shopify": fetch}), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            results = [collect.run_store(s, "2026-01-02") for s in stores]
+            out = collect.retry_failed(stores, results, "2026-01-02", waits=(5, 15), sleep=waits.append)
+        self.assertEqual(waits, [300, 900])
+        by = {r["id"]: r for r in out}
+        self.assertEqual([r["id"] for r in out], [s["id"] for s in stores])  # the order of stores.json is kept
+        self.assertEqual((by["was-ok"]["status"], by["was-ok"]["tries"], by["was-ok"]["first_error"]), ("ok", 2, "RuntimeError: 571"))
+        self.assertEqual(common.read_csv(collect.CURRENT / "was-ok.csv")[0]["last_seen"], "2026-01-02")
+        self.assertEqual((by["still-down"]["status"], by["still-down"]["tries"]), ("error", 3))
+        self.assertEqual(calls.count("https://never"), 1)   # never gave data: not asked again
+        self.assertEqual(calls.count("https://robots"), 1)  # refused by robots.txt: not asked again
+        self.assertEqual(calls.count("https://fine"), 1)
+        self.assertNotIn("tries", by["fine"])
+
+    def test_nothing_failed_means_no_wait(self):
+        waits = []
+        out = collect.retry_failed([{"id": "s"}], [{"id": "s", "status": "ok"}], "2026-01-02", sleep=waits.append)
+        self.assertEqual((out, waits), ([{"id": "s", "status": "ok"}], []))
+
     def test_report_runs(self):
         stores = [{"id": "s", "name": "S", "category": "c", "platform": "shopify", "base": "https://x", "note": "n"}]
         collect.merge("s", [{"product_id": "1", "title": "A", "url": "u", "price": 1, "compare_at": 2}], common.today())
@@ -241,11 +275,30 @@ class TodaysTargetsTest(unittest.TestCase):
         self.write("a", [self.row("1", yesterday, last_seen="2026-11-23"), self.row("2", stale, last_seen="2026-11-22")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["1"])
 
-    def test_longest_discounts_first_across_stores(self):
+    def test_longest_discounts_first_inside_a_store(self):
         self.write("a", [self.row("1", self.url("a", 1), sale_since="2026-11-20"),
-                         self.row("2", self.url("a", 2), sale_since="2026-10-27")])
-        self.write("b", [self.row("3", self.url("b", 3), sale_since="2026-11-05")])
+                         self.row("2", self.url("a", 2), sale_since="2026-10-27"),
+                         self.row("3", self.url("a", 3), sale_since="2026-11-05")])
         self.assertEqual([t["product_id"] for t in archive.todays_targets(self.DAY)], ["2", "3", "1"])
+
+    def test_a_store_with_young_discounts_gets_the_same_share_as_one_with_old_discounts(self):
+        # store a: 90 pages discounted since the first day; store b: 30 pages discounted since last week
+        self.write("a", [self.row(f"a{k}", self.url("a", 2000 + k), sale_since="2026-10-27") for k in range(90)])
+        self.write("b", [self.row(f"b{k}", self.url("b", 2000 + k), sale_since="2026-11-20") for k in range(30)])
+        order = [t["store"] for t in archive.todays_targets(self.DAY)]
+        self.assertEqual(len(order), 120)
+        for n in (40, 80):  # wherever a run stops, each store has had the same fraction of its pages sent
+            self.assertAlmostEqual(order[:n].count("a") / 90, order[:n].count("b") / 30, delta=0.05)
+
+    def test_pages_sent_earlier_today_do_not_change_the_order_of_the_rest(self):
+        self.write("a", [self.row(f"a{k}", self.url("a", 3000 + k), sale_since="2026-10-27") for k in range(30)])
+        self.write("b", [self.row(f"b{k}", self.url("b", 3000 + k), sale_since="2026-11-20") for k in range(30)])
+        before = archive.todays_targets(self.DAY)
+        common.append_csv(self.log / f"{self.DAY}.csv",
+                          [{"date": self.DAY, "store": t["store"], "product_id": t["product_id"], "url": t["url"],
+                            "sale_since": t["sale_since"], "result": "submitted", "job_id": "", "submitted_at": ""}
+                           for t in before[:20]], archive.LOG_FIELDS)
+        self.assertEqual(archive.todays_targets(self.DAY), before[20:])
 
     def test_same_age_discounts_are_spread_over_stores(self):
         # many pages each, all discounted since the same day: the first store must not come entirely first
@@ -579,6 +632,33 @@ class PausedHostTest(unittest.TestCase):
         self.assertFalse(archive.unreachable("http-403"))  # a refusal is an answer and still counts towards giving up
         self.assertFalse(archive.unreachable("rate-limited"))
 
+    def test_run_that_ends_during_a_stop_does_not_blame_paused_sites(self):
+        # as on 25 Dec 2026: a 503, then a page sent before it is taken ("answers again"), and the run's
+        # time ends inside the 5-minute stop; the job log said "5907 pages of paused sites were not submitted"
+        both = archive.threading.Barrier(2, timeout=5)
+
+        def answer(url, n):
+            if len(saver.asked) <= 2:
+                both.wait()
+            if url.endswith("/p0"):
+                return ("http-503", "")
+            for _ in range(500):  # answered only after the 503 is logged
+                if self.log.exists() and "http-503" in self.log.read_text():
+                    break
+                archive.threading.Event().wait(0.01)
+            return ("submitted", "j")
+
+        saver = FakeSaver(answer)
+        out = io.StringIO()
+        with mock.patch.object(archive.time, "time", lambda: 1000.0), contextlib.redirect_stdout(out), \
+                mock.patch.object(archive.time, "sleep"):
+            counts = archive.submit_all(self.batch, saver, self.log, "2026-01-01", 1000.0 + 60, workers=2)
+        self.assertEqual(counts, {"http-503": 1, "submitted": 1})
+        self.assertIn("answers again", out.getvalue())
+        self.assertIn("the run's time was over during a stop", out.getvalue())
+        self.assertIn("43 pages stay due", out.getvalue())
+        self.assertNotIn("paused sites", out.getvalue())
+
     def test_archive_that_never_answers_costs_a_few_requests_and_ends_with_the_runs_time(self):
         saver = FakeSaver(lambda url, n: ("error:ConnectionError", ""))
         counts = self.run_with_clock(saver, minutes=300)
@@ -821,6 +901,41 @@ class SnapshotCheckTest(unittest.TestCase):
                 self.assertEqual(sorted(t["product_id"] for t in got), ["1", "5"])
                 self.assertEqual(len(snapshots.pick_sample(1, "2026-10-27", "2026-11-25")), 1)
 
+    def test_store_without_a_day_one_discount_is_sampled_by_its_longest_discounts(self):
+        from checks import snapshots
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            row = dict(title="", price="5.00", compare_at="9.00", on_sale="1", discount_pct="44",
+                       first_seen="2026-10-27", last_seen="2026-12-20", sale_since="2026-12-13", last_full_price_seen="")
+            cur = [dict(row, product_id="1", url="https://s/1"),
+                   dict(row, product_id="2", url="https://s/2", sale_since="2026-12-01"),   # the longest
+                   dict(row, product_id="3", url="https://s/3", sale_since="2026-12-01"),   # submitted before this discount began
+                   dict(row, product_id="4", url="https://s/4", sale_since="2026-11-02"),   # never submitted
+                   dict(row, product_id="5", url="https://s/5", sale_since="2026-11-02", on_sale="0"),
+                   dict(row, product_id="6", url="https://s/6", sale_since="2026-12-04")]
+            common.write_csv(d / "cur" / "s.csv", cur, common.CURRENT_FIELDS)
+            log = lambda day, ids: common.write_csv(d / "log" / f"{day}.csv", [dict(
+                date=day, store="s", product_id=p, url=f"https://s/{p}", sale_since="", result="submitted", job_id="j" + p,
+                submitted_at="") for p in ids], archive.LOG_FIELDS)
+            log("2026-11-20", "35")
+            log("2026-12-19", "126")
+            with mock.patch.object(snapshots, "CURRENT", d / "cur"), mock.patch.object(snapshots, "ARCHIVE_LOG", d / "log"), \
+                    mock.patch.object(snapshots, "load_stores", lambda: [{"id": "s"}]):
+                got = snapshots.pick_sample(2, "2026-10-27", "2026-12-20")
+                self.assertEqual([t["product_id"] for t in got], ["2", "6"])
+                self.assertEqual([t["since"] for t in got], ["2026-12-01", "2026-12-04"])
+                self.assertEqual(got[0]["job_id"], "j2")
+                # one day-one discount with a submitted page is enough for the store to be sampled the usual way
+                cur.append(dict(row, product_id="7", url="https://s/7", sale_since="2026-10-27"))
+                common.write_csv(d / "cur" / "s.csv", cur, common.CURRENT_FIELDS)
+                log("2026-12-20", "7")
+                got = snapshots.pick_sample(2, "2026-10-27", "2026-12-20")
+                self.assertEqual([t["product_id"] for t in got], ["7"])
+                self.assertNotIn("since", got[0])
+                # store ids given after the number limit the sample to those stores
+                self.assertEqual(len(snapshots.pick_sample(2, "2026-10-27", "2026-12-20", {"s"})), 1)
+                self.assertEqual(snapshots.pick_sample(2, "2026-10-27", "2026-12-20", {"other"}), [])
+
     def test_newest_copy_comes_with_its_stored_size(self):
         from checks import snapshots
 
@@ -912,6 +1027,7 @@ class SnapshotCheckTest(unittest.TestCase):
                     mock.patch.object(snapshots, "load_stores", lambda: [{"id": "a"}, {"id": "b"}, {"id": "never-collected"}]):
                 got = snapshots.unweighed_pages(5, {"a"})
                 self.assertEqual(sorted(t["url"] for t in got), ["https://b/1", "https://b/2"])
+                self.assertEqual({t["store"] for t in snapshots.unweighed_pages(5, set(), {"a"})}, {"a"})
                 self.assertEqual(len(snapshots.unweighed_pages(1, set())), 2)
 
 
@@ -960,6 +1076,27 @@ class FullPriceDaysTest(unittest.TestCase):
         self.assertEqual(v("margin: 80;"), "sale?")
         self.assertEqual(v("<html></html>"), "neither")
 
+    def test_verdict_when_the_before_price_went_and_the_price_stayed(self):
+        # Factory 54, 11 and 14 Dec 2026: the price charged is unchanged, only the label is gone,
+        # so the copy is told apart by whether the earlier "before" price is still on it.
+        from checks import snapshots
+        v = lambda html: snapshots.break_verdict(html, "279.90", "279.90", "299.90")[0]
+        self.assertEqual(v('<span class="price">₪279.90</span>'), "full")
+        self.assertEqual(v('<s class="compare">₪299.90</s> <b>₪279.90</b>'), "sale")
+        self.assertEqual(v('"price":27990,"compare_at_price":29990'), "sale")
+        self.assertEqual(v('"price":27990,"compare_at_price":27990'), "full")
+        self.assertEqual(v('<span class="price">₪279.90</span>' + " " * 80 + "width: 299.9;"), "full?")
+        self.assertEqual(v("<html></html>"), "neither")
+        # a price that rose to the "before" price is judged as before, whatever the third number
+        self.assertEqual(snapshots.break_verdict('<b>₪80.00</b>', "100.00", "80.00", "100.00")[0], "sale")
+        self.assertEqual(snapshots.break_verdict('<b>₪100.00</b>', "100.00", "80.00", "100.00")[0], "full")
+
+    def test_a_copy_of_the_page_itself_is_preferred_to_a_copy_of_a_variant(self):
+        from checks import snapshots
+        page, variant = ("20261214190000", "https://x.co.il/products/a"), ("20261215120000", "https://x.co.il/products/a?variant=7")
+        self.assertEqual(snapshots.plain_copies([page, variant]), [page])
+        self.assertEqual(snapshots.plain_copies([variant]), [variant])
+
     def test_periods_are_read_from_the_command_line(self):
         from checks import snapshots
         self.assertEqual(snapshots.parse_periods("foxhome 2026-12-02 2026-12-06; betili 2026-12-01 2026-12-03 5".split()),
@@ -993,6 +1130,38 @@ class FullPriceDaysTest(unittest.TestCase):
         self.assertEqual([ts for ts, _ in copies["foxhome.co.il/products/a"]], ["20261203101010", "20261204101010"])
         self.assertEqual(len(copies["foxhome.co.il/products/b"]), 1)
         self.assertFalse(cut)
+
+    def test_a_short_list_of_pages_is_looked_up_one_by_one(self):
+        from checks import snapshots
+        asked = []
+
+        class R:
+            status_code, text = 200, "x"
+            def __init__(self, rows, code=200): self.rows, self.status_code = rows, code
+            def json(self): return self.rows
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise snapshots.requests.HTTPError(response=self)
+
+        class S:
+            def get(self, url, **kw):
+                asked.append(kw["params"])
+                page = kw["params"]["url"]
+                if page.endswith("/c"):
+                    return R([], 404)
+                if page.endswith("/b"):
+                    return R([["timestamp", "original"]])
+                return R([["timestamp", "original"], ["20261216101010", "https://www.megasport.co.il/products/a"],
+                          ["20261215101010", "https://www.megasport.co.il/products/a"]])
+        with mock.patch.object(snapshots.time, "sleep"):
+            copies = snapshots.copies_of_pages(S(), ["https://www.megasport.co.il/products/" + x for x in "abc"],
+                                               "2026-12-15", "2026-12-17")
+        self.assertEqual(len(asked), 3)
+        self.assertNotIn("matchType", asked[0])
+        self.assertEqual((asked[0]["from"], asked[0]["to"], asked[0]["filter"]), ("20261215", "20261217", "statuscode:200"))
+        self.assertEqual([ts for ts, _ in copies["megasport.co.il/products/a"]], ["20261215101010", "20261216101010"])
+        self.assertEqual(copies["megasport.co.il/products/b"], [])   # answered: no copy
+        self.assertNotIn("megasport.co.il/products/c", copies)        # not answered: left out
 
 
 class CaptureCheckTest(unittest.TestCase):

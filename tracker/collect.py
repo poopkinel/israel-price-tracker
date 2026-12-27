@@ -200,11 +200,43 @@ def run_store(store: dict, day: str) -> dict:
     return res
 
 
+# A store that has given data before and fails is asked again in the same run, after these waits
+# (minutes). Without it one bad answer costs the store its whole day: Princessa answered 403 on
+# 16 Dec 2026 and Betili 571 on 18 Dec, each fine again within the hour on earlier occasions.
+RETRY_WAITS_MIN = (5, 15)
+
+
+def retry_failed(stores: list[dict], results: list[dict], day: str, waits=RETRY_WAITS_MIN, sleep=time.sleep) -> list[dict]:
+    """Ask the stores that failed once more after each wait, and return the results with theirs replaced.
+
+    Only a store with a file in data/current is asked again, so the stores that have never
+    answered are not, and neither is a store whose robots.txt refuses us (PermissionError): that
+    is an answer, not a failure. The retried result says how many tries it took and what the
+    first error was."""
+    by_id = {s["id"]: s for s in stores}
+    results = list(results)
+    first: dict[str, str] = {}
+    for n, wait in enumerate(waits, start=2):
+        again = [i for i, r in enumerate(results)
+                 if r["status"] != "ok" and not r.get("error", "").startswith("PermissionError")
+                 and (CURRENT / f"{r['id']}.csv").exists()]
+        if not again:
+            break
+        print(f"asking again in {wait} minutes: {', '.join(results[i]['id'] for i in again)}", flush=True)
+        sleep(60 * wait)
+        for i in again:
+            sid = results[i]["id"]
+            first.setdefault(sid, results[i].get("error", ""))
+            results[i] = dict(run_store(by_id[sid], day), tries=n, first_error=first[sid])
+    return results
+
+
 def main(argv: list[str]) -> int:
     day = today()
     stores = [s for s in load_stores() if not argv or s["id"] in argv]
     with ThreadPoolExecutor(max_workers=6) as ex:
         results = list(ex.map(lambda s: run_store(s, day), stores))
+    results = retry_failed(stores, results, day)
     RUNS.mkdir(parents=True, exist_ok=True)
     (RUNS / f"{day}.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     ok = sum(r["status"] == "ok" for r in results)

@@ -4,7 +4,9 @@ for that day appear on the saved page.
 
 Read-only: prints a table to the job log (and to the GitHub job summary); writes nothing to data/.
 It talks only to web.archive.org, never to the stores. Run it from the manual workflow
-"check archived snapshots" or locally:  python -m checks.snapshots [per_store]
+"check archived snapshots" or locally:  python -m checks.snapshots [per_store] [store ...]
+Store ids after the number limit the check to those stores (a large sample of one store fits in
+the workflow's 30 minutes; a large sample of all of them does not).
 
 How to read the result
   both     the price and the "before" price of that day are both on the saved page
@@ -102,22 +104,34 @@ def price_on(history: list[dict], product_id: str, day: str) -> tuple[str, str]:
     return out
 
 
-def pick_sample(per_store: int, first_day: str, last_day: str) -> list[dict]:
+def pick_sample(per_store: int, first_day: str, last_day: str, only: set[str] | None = None) -> list[dict]:
     """Per store, the products on sale since the first day of tracking and still seen on the last
     one, whose page we submitted at least once.
 
-    The choice is fixed (by a hash of the URL), so two runs check the same pages."""
+    A store that has no such product (its discounts all ended and restarted, as at Deal Cosmetics)
+    is sampled by its longest-running discounts instead: those whose page we submitted since the
+    discount began, oldest discount first. Their rows carry `since`, the day the discount began;
+    a copy older than that would show another price.
+
+    The choice is fixed (by a hash of the URL), so two runs check the same pages. `only` limits the
+    sample to the named stores."""
     submitted: dict[str, tuple[str, str]] = {}  # url -> (day, job id) of the last accepted request
     for f in sorted(ARCHIVE_LOG.glob("*.csv")):
         for r in read_csv(f):
             if r["result"] in ("submitted", "saved", "recent"):
                 submitted[r["url"]] = (r["date"], r.get("job_id", ""))
+    shuffle = lambda r: hashlib.md5(r["url"].encode()).hexdigest()
     out = []
     for s in load_stores():
-        rows = [r for r in read_csv(CURRENT / f"{s['id']}.csv")
-                if r["on_sale"] == "1" and r["sale_since"] == first_day and r["last_seen"] == last_day
-                and r["url"] in submitted]
-        rows.sort(key=lambda r: hashlib.md5(r["url"].encode()).hexdigest())
+        if only and s["id"] not in only:
+            continue
+        live = [r for r in read_csv(CURRENT / f"{s['id']}.csv")
+                if r["on_sale"] == "1" and r["last_seen"] == last_day and r["url"] in submitted]
+        rows = sorted((r for r in live if r["sale_since"] == first_day), key=shuffle)
+        if not rows:
+            rows = sorted((dict(r, since=r["sale_since"]) for r in live
+                           if r["sale_since"] and submitted[r["url"]][0] >= r["sale_since"]),
+                          key=lambda r: (r["sale_since"], shuffle(r)))
         out += [dict(r, store=s["id"], submitted=submitted[r["url"]][0], job_id=submitted[r["url"]][1]) for r in rows[:per_store]]
     return out
 
@@ -160,12 +174,12 @@ def latest_snapshot(session, url: str, since: str) -> tuple[str, int]:
     return ts, int(length) if str(length).isdigit() else 0
 
 
-def unweighed_pages(per_store: int, weighed: set[str]) -> list[dict]:
+def unweighed_pages(per_store: int, weighed: set[str], only: set[str] | None = None) -> list[dict]:
     """Per store that has no weighed copy yet (no product on sale since the first day, or none of
     them saved): some on-sale pages, in the same fixed order, to weigh whatever copy exists."""
     out = []
     for s in load_stores():
-        if s["id"] in weighed:
+        if s["id"] in weighed or (only and s["id"] not in only):
             continue
         rows = [r for r in read_csv(CURRENT / f"{s['id']}.csv") if r["on_sale"] == "1" and r.get("url")]
         rows.sort(key=lambda r: hashlib.md5(r["url"].encode()).hexdigest())
@@ -273,6 +287,36 @@ def copies_between(session, prefix: str, first: str, last: str) -> tuple[dict[st
     return out, len(rows) >= COPIES_LIMIT
 
 
+PAGE_LOOKUPS = 60  # at most this many pages are looked up one by one when the store-wide lookup fails
+
+
+def copies_of_pages(session, urls: list[str], first: str, last: str) -> dict[str, list[tuple[str, str]]]:
+    """The same as `copies_between` for a short list of pages, with one index lookup per page: the
+    way round a store whose store-wide lookup the index does not answer. Finds copies of the page's
+    own address only (no ?variant= copies). A page whose lookup fails is left out."""
+    out: dict[str, list[tuple[str, str]]] = {}
+    for url in urls:
+        try:
+            r = fetch(session, CDX, params={"url": url, "output": "json", "fl": "timestamp,original",
+                                            "from": first.replace("-", ""), "to": last.replace("-", ""),
+                                            "filter": "statuscode:200"}, timeout=60)
+            rows = r.json()[1:] if r.text.strip() else []
+        except (requests.RequestException, ValueError):
+            rows = None
+        time.sleep(DELAY)
+        if rows is None:
+            continue
+        out.setdefault(url_key(url), [])
+        out[url_key(url)] += sorted((ts, original) for ts, original in rows)
+    return out
+
+
+def plain_copies(copies: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """The copies of the page's own address, without a query (?variant=..., ?section_id=...), when
+    there are any: a copy of another variant can show another price. All of them otherwise."""
+    return [c for c in copies if "?" not in c[1]] or copies
+
+
 def middle_copy(copies: list[tuple[str, str]], first: str, last: str) -> tuple[str, str]:
     """The copy made nearest the middle of the range: the least likely to be from before the
     store's change on the first day or after its change on the last."""
@@ -282,8 +326,27 @@ def middle_copy(copies: list[tuple[str, str]], first: str, last: str) -> tuple[s
     return min(copies, key=lambda c: abs(at(c[0]) - mid))
 
 
-def break_verdict(html: str, full: str, sale: str) -> tuple[str, str]:
-    """('full' | 'full?' | 'sale' | 'sale?' | 'neither', the place the deciding number appears)."""
+def same_price(a: str, b: str) -> bool:
+    try:
+        return abs(float(a) - float(b)) < 0.005
+    except (TypeError, ValueError):
+        return False
+
+
+def break_verdict(html: str, full: str, sale: str, before: str = "") -> tuple[str, str]:
+    """('full' | 'full?' | 'sale' | 'sale?' | 'neither', the place the deciding number appears).
+
+    Usually a discount ends with the price rising, and the copy is told apart by which price it
+    shows. When the price stayed and only the "before" price went (Factory 54, 11 and 14 Dec 2026),
+    `full` equals `sale`; the copy then shows the discount ('sale') if the earlier "before" price is
+    still on it next to a currency sign or a price label, and the price alone ('full') if not."""
+    if before and same_price(full, sale) and not same_price(before, full):
+        (b, b_strong), (p, p_strong) = find_number(html, before), find_number(html, full)
+        if b and b_strong:
+            return "sale", b
+        if p:
+            return "full" + ("" if p_strong and not b else "?"), p
+        return ("sale?", b) if b else ("neither", "")
     (f, f_strong), (s, s_strong) = find_number(html, full), find_number(html, sale)
     if s and s_strong:
         return "sale", s
@@ -328,37 +391,57 @@ def break_main(args: list[str]) -> int:
         try:
             copies, cut = copies_between(s, store_prefix(stores[store]), first, last)
         except (requests.RequestException, ValueError) as e:
-            text += [f"### {head}", "", f"The archive's index did not answer ({failure(e)}); nothing is known for this period.", ""]
-            print("\n".join(text[-4:]), flush=True)
             time.sleep(DELAY)
-            continue
-        time.sleep(DELAY)
+            listed = [urls[pid] for pid in products if urls.get(pid)]
+            asked = copies_of_pages(s, listed, first, last) if 0 < len(listed) <= PAGE_LOOKUPS else {}
+            if not asked:
+                why = ("" if 0 < len(listed) <= PAGE_LOOKUPS
+                       else f" (too many pages to look up one by one: {len(listed)})" if listed else "")
+                text += [f"### {head}", "", f"The archive's index did not answer ({failure(e)}){why}; nothing is known for this period.", ""]
+                print("\n".join(text[-4:]), flush=True)
+                continue
+            copies, cut, one_by_one = {k: v for k, v in asked.items() if v}, False, (len(asked), len(listed), failure(e))
+        else:
+            one_by_one = None
+            time.sleep(DELAY)
         found = sorted((pid for pid in products if url_key(urls.get(pid, "")) in copies),
                        key=lambda pid: hashlib.md5(urls[pid].encode()).hexdigest())
-        block = [f"### {head}", "",
-                 f"The archive holds copies of {len(copies)} of the store's pages from these days"
-                 + (" (the index cut its answer short, so there may be more)" if cut else "")
-                 + f"; {len(found)} of them are pages of these products. Reading {min(pages, len(found))}.", ""]
+        if one_by_one:
+            first_line = (f"The store-wide lookup was not answered ({one_by_one[2]}), so the {one_by_one[1]} pages of these products "
+                          f"were looked up one by one: the index answered for {one_by_one[0]}, and {len(found)} have a copy from these days. "
+                          f"Reading {min(pages, len(found))}.")
+        else:
+            first_line = (f"The archive holds copies of {len(copies)} of the store's pages from these days"
+                          + (" (the index cut its answer short, so there may be more)" if cut else "")
+                          + f"; {len(found)} of them are pages of these products. Reading {min(pages, len(found))}.")
+        block = [f"### {head}", "", first_line, ""]
         print("\n".join(block), flush=True)
         rows, totals = [], {}
         for pid in found[:pages]:
-            ts, original = middle_copy(copies[url_key(urls[pid])], first, last)
+            ts, original = middle_copy(plain_copies(copies[url_key(urls[pid])]), first, last)
+            query = ("?" + original.split("?", 1)[1][:60]) if "?" in original else ""
             day = dt.datetime.strptime(ts, "%Y%m%d%H%M%S").date().isoformat()
             full = price_on(history, pid, day)[0]
             try:
                 page = fetch(s, f"https://web.archive.org/web/{ts}id_/{original}", timeout=90)
-                res, ctx = break_verdict(page.text, full, products[pid]["sale"])
+                res, ctx = break_verdict(page.text, full, products[pid]["sale"], products[pid]["before"])
+                if res.startswith("full") and same_price(full, products[pid]["sale"]):
+                    # the label went and the price stayed: show more of the page around the price
+                    whole = " ".join(page.text.split())
+                    at = whole.find(ctx)
+                    if at >= 0:
+                        ctx = whole[max(0, at - 60):at + len(ctx) + 180]
             except (requests.RequestException, ValueError) as e:
                 res, ctx = failure(e), ""
             time.sleep(DELAY)
             totals[res.split(":")[0]] = totals.get(res.split(":")[0], 0) + 1
             n = len(copies[url_key(urls[pid])])
-            line = (f"| {urls[pid]} | {ts[:8]} {ts[8:10]}:{ts[10:12]} | {n} | {full} | {products[pid]['sale']} | {products[pid]['back']} | {res} | {ctx.replace('|', '/')[:200]} |")
+            line = (f"| {urls[pid]}{query} | {ts[:8]} {ts[8:10]}:{ts[10:12]} | {n} | {full} | {products[pid]['sale']} | {products[pid]['before']} | {products[pid]['back']} | {res} | {ctx.replace('|', '/')[:300]} |")
             print(line, flush=True)
             rows.append(line)
         if rows:
-            block += ["| page | copy made (UTC) | copies in these days | full price in the data | sale price before | discount back on | result | where the number appears |",
-                      "|---|---|---|---|---|---|---|---|"] + rows + [""]
+            block += ["| page | copy made (UTC) | copies in these days | full price in the data | sale price before | 'before' price then | discount back on | result | where the number appears |",
+                      "|---|---|---|---|---|---|---|---|---|"] + rows + [""]
         summary = "Result: " + (", ".join(f"{k} {v}" for k, v in sorted(totals.items())) or "no copy to read") + "."
         print(summary, flush=True)
         text += block + [summary, ""]
@@ -372,10 +455,20 @@ def main(argv: list[str]) -> int:
     if argv and argv[0] == "break":
         return break_main(argv[1:])
     per_store = int(argv[0]) if argv else 4
+    only = set(argv[1:]) or None
+    unknown = (only or set()) - {s["id"] for s in load_stores()}
+    if unknown:
+        print("unknown store id: " + ", ".join(sorted(unknown)), flush=True)
+        return 2
     days = sorted(f.stem for f in RUNS.glob("*.json"))  # the days a collection ran
     first_day = days[0]
-    sample = pick_sample(per_store, first_day, days[-1])
+    sample = pick_sample(per_store, first_day, days[-1], only)
     print(f"{len(sample)} pages to check: on sale every day from {first_day} to {days[-1]}", flush=True)
+    younger = {t["store"]: min(x["since"] for x in sample if x["store"] == t["store"]) for t in sample if t.get("since")}
+    note = ("Stores with no discount running since the first day, sampled by their longest-running discounts: "
+            + ", ".join(f"{k} (since {v})" for k, v in younger.items()) + ".") if younger else ""
+    if note:
+        print(note, flush=True)
     s = requests.Session()
     s.headers["User-Agent"] = USER_AGENT
     histories: dict[str, list[dict]] = {}
@@ -383,7 +476,7 @@ def main(argv: list[str]) -> int:
     for t in sample:
         res, ctx, ts, price, before = "none", "", "", "", ""
         try:
-            ts, size = latest_snapshot(s, t["url"], first_day)
+            ts, size = latest_snapshot(s, t["url"], t.get("since", first_day))
             time.sleep(DELAY)
             if size:
                 sizes.setdefault(t["store"], []).append(size)
@@ -400,15 +493,15 @@ def main(argv: list[str]) -> int:
             res = failure(e)
         totals.setdefault(t["store"], {}).setdefault(res.split(":")[0], 0)
         totals[t["store"]][res.split(":")[0]] += 1
-        line = f"| {t['store']} | {t['url']} | {ts[:8]} | {price} | {before} | {res} | {ctx.replace('|', '/')[:200]} |"
+        line = f"| {t['store']} | {t['url']} | {ts[:8]} | {price} | {before} | {res} | {ctx.replace('|', '/')[:300]} |"
         print(line, flush=True)
         lines.append(line)
     head = ["| store | page | saved on | price | before | result | where the before price appears, or why there is no copy |", "|---|---|---|---|---|---|---|"]
     summary = ["| store | " + " | ".join(k for k in ("both", "both?", "price", "before", "before?", "neither", "none", "no-data", "failed")) + " |", "|---|---|---|---|---|---|---|---|---|---|"]
     for store, c in totals.items():
         summary.append(f"| {store} | " + " | ".join(str(c.get(k, 0)) for k in ("both", "both?", "price", "before", "before?", "neither", "none", "no-data", "failed")) + " |")
-    text = "\n".join(["## Archived snapshots against the data", ""] + summary + [""] + head + lines) + "\n"
-    for t in unweighed_pages(per_store, set(sizes)):  # stores the sample above could not weigh
+    text = "\n".join(["## Archived snapshots against the data", ""] + summary + [""] + ([note, ""] if note else []) + head + lines) + "\n"
+    for t in unweighed_pages(per_store, set(sizes), only):  # stores the sample above could not weigh
         try:
             _, size = latest_snapshot(s, t["url"], first_day)
             if size:
