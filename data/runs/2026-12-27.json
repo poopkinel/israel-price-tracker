@@ -1,0 +1,210 @@
+[
+ {
+  "id": "fox",
+  "platform": "shopify",
+  "seen": 2997,
+  "on_sale": 2203,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 20
+ },
+ {
+  "id": "megasport",
+  "platform": "shopify",
+  "seen": 1635,
+  "on_sale": 852,
+  "changes": 2,
+  "status": "ok",
+  "seconds": 7
+ },
+ {
+  "id": "factory54",
+  "platform": "shopify",
+  "seen": 18170,
+  "on_sale": 0,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 84
+ },
+ {
+  "id": "commeilfaut",
+  "platform": "shopify",
+  "seen": 664,
+  "on_sale": 460,
+  "changes": 22,
+  "status": "ok",
+  "seconds": 4
+ },
+ {
+  "id": "gertrud",
+  "platform": "shopify",
+  "seen": 494,
+  "on_sale": 459,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 2
+ },
+ {
+  "id": "netaefrati",
+  "platform": "shopify",
+  "seen": 392,
+  "on_sale": 158,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 2
+ },
+ {
+  "id": "ronenchen",
+  "platform": "shopify",
+  "seen": 851,
+  "on_sale": 782,
+  "changes": 13,
+  "status": "ok",
+  "seconds": 4
+ },
+ {
+  "id": "salinka",
+  "platform": "woocommerce",
+  "seen": 319,
+  "on_sale": 47,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 11
+ },
+ {
+  "id": "princessa",
+  "platform": "woocommerce",
+  "seen": 530,
+  "on_sale": 142,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 19
+ },
+ {
+  "id": "idigital",
+  "platform": "shopify",
+  "seen": 2125,
+  "on_sale": 0,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 9
+ },
+ {
+  "id": "gadgetline",
+  "platform": "shopify",
+  "seen": 3334,
+  "on_sale": 288,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 15
+ },
+ {
+  "id": "cwc",
+  "platform": "woocommerce",
+  "status": "error",
+  "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.cwc.co.il/wp-json/wc/store/v1/products?per_page=100&page=1",
+  "seconds": 0
+ },
+ {
+  "id": "payngo",
+  "platform": "magento",
+  "status": "error",
+  "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.payngo.co.il/graphql",
+  "seconds": 0
+ },
+ {
+  "id": "homecenter",
+  "platform": "shopify",
+  "seen": 21300,
+  "on_sale": 7299,
+  "changes": 2,
+  "status": "ok",
+  "seconds": 87
+ },
+ {
+  "id": "foxhome",
+  "platform": "shopify",
+  "seen": 1116,
+  "on_sale": 1094,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 5
+ },
+ {
+  "id": "shilav",
+  "platform": "shopify",
+  "seen": 6339,
+  "on_sale": 0,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 26
+ },
+ {
+  "id": "nammal",
+  "platform": "woocommerce",
+  "seen": 434,
+  "on_sale": 139,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 9
+ },
+ {
+  "id": "cookbake",
+  "platform": "woocommerce",
+  "status": "error",
+  "error": "PermissionError: robots.txt disallows the WooCommerce Store API",
+  "seconds": 0
+ },
+ {
+  "id": "betili",
+  "platform": "magento",
+  "seen": 5679,
+  "on_sale": 4370,
+  "changes": 3,
+  "status": "ok",
+  "seconds": 33
+ },
+ {
+  "id": "ahava",
+  "platform": "shopify",
+  "seen": 164,
+  "on_sale": 33,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 1
+ },
+ {
+  "id": "dealcosmetics",
+  "platform": "shopify",
+  "seen": 5596,
+  "on_sale": 1714,
+  "changes": 38,
+  "status": "ok",
+  "seconds": 24
+ },
+ {
+  "id": "laline",
+  "platform": "shopify",
+  "seen": 346,
+  "on_sale": 1,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 2
+ },
+ {
+  "id": "newpharm",
+  "platform": "woocommerce",
+  "seen": 334,
+  "on_sale": 0,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 5
+ },
+ {
+  "id": "drugstore",
+  "platform": "magento",
+  "status": "error",
+  "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.drugstore.co.il/graphql",
+  "seconds": 0
+ }
+]
