@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       per_store:
-        description: "Pages to check per store"
+        description: "Pages to check per store, optionally followed by store ids to limit the check to, e.g. 20 dealcosmetics"
         required: false
         default: "4"
       full_price_days:
@@ -41,5 +41,5 @@ jobs:
           if [ -n "$FULL_PRICE_DAYS" ]; then
             python -m checks.snapshots break $FULL_PRICE_DAYS
           else
-            python -m checks.snapshots "$PER_STORE"
+            python -m checks.snapshots $PER_STORE
           fi

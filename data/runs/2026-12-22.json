@@ -1,0 +1,210 @@
+[
+ {
+  "id": "fox",
+  "platform": "shopify",
+  "seen": 2973,
+  "on_sale": 2223,
+  "changes": 30,
+  "status": "ok",
+  "seconds": 20
+ },
+ {
+  "id": "megasport",
+  "platform": "shopify",
+  "seen": 1650,
+  "on_sale": 836,
+  "changes": 63,
+  "status": "ok",
+  "seconds": 8
+ },
+ {
+  "id": "factory54",
+  "platform": "shopify",
+  "seen": 18157,
+  "on_sale": 0,
+  "changes": 73,
+  "status": "ok",
+  "seconds": 84
+ },
+ {
+  "id": "commeilfaut",
+  "platform": "shopify",
+  "seen": 664,
+  "on_sale": 460,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 4
+ },
+ {
+  "id": "gertrud",
+  "platform": "shopify",
+  "seen": 475,
+  "on_sale": 459,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 2
+ },
+ {
+  "id": "netaefrati",
+  "platform": "shopify",
+  "seen": 392,
+  "on_sale": 159,
+  "changes": 4,
+  "status": "ok",
+  "seconds": 3
+ },
+ {
+  "id": "ronenchen",
+  "platform": "shopify",
+  "seen": 842,
+  "on_sale": 792,
+  "changes": 4,
+  "status": "ok",
+  "seconds": 4
+ },
+ {
+  "id": "salinka",
+  "platform": "woocommerce",
+  "seen": 320,
+  "on_sale": 48,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 13
+ },
+ {
+  "id": "princessa",
+  "platform": "woocommerce",
+  "seen": 531,
+  "on_sale": 142,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 21
+ },
+ {
+  "id": "idigital",
+  "platform": "shopify",
+  "seen": 2140,
+  "on_sale": 0,
+  "changes": 6,
+  "status": "ok",
+  "seconds": 10
+ },
+ {
+  "id": "gadgetline",
+  "platform": "shopify",
+  "seen": 3323,
+  "on_sale": 288,
+  "changes": 4,
+  "status": "ok",
+  "seconds": 14
+ },
+ {
+  "id": "cwc",
+  "platform": "woocommerce",
+  "status": "error",
+  "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.cwc.co.il/wp-json/wc/store/v1/products?per_page=100&page=1",
+  "seconds": 1
+ },
+ {
+  "id": "payngo",
+  "platform": "magento",
+  "status": "error",
+  "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.payngo.co.il/graphql",
+  "seconds": 0
+ },
+ {
+  "id": "homecenter",
+  "platform": "shopify",
+  "seen": 21202,
+  "on_sale": 7255,
+  "changes": 70,
+  "status": "ok",
+  "seconds": 86
+ },
+ {
+  "id": "foxhome",
+  "platform": "shopify",
+  "seen": 1140,
+  "on_sale": 1124,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 5
+ },
+ {
+  "id": "shilav",
+  "platform": "shopify",
+  "seen": 6304,
+  "on_sale": 0,
+  "changes": 1,
+  "status": "ok",
+  "seconds": 26
+ },
+ {
+  "id": "nammal",
+  "platform": "woocommerce",
+  "status": "error",
+  "error": "RuntimeError: not JSON: HTTP 200, text/html, 11127 characters: '<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"> <script nonce=\"UOv'",
+  "seconds": 0,
+  "tries": 3,
+  "first_error": "RuntimeError: not JSON: HTTP 200, text/html, 11110 characters: '<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"> <script nonce=\"2E6'"
+ },
+ {
+  "id": "cookbake",
+  "platform": "woocommerce",
+  "status": "error",
+  "error": "PermissionError: robots.txt disallows the WooCommerce Store API",
+  "seconds": 0
+ },
+ {
+  "id": "betili",
+  "platform": "magento",
+  "seen": 5611,
+  "on_sale": 4253,
+  "changes": 28,
+  "status": "ok",
+  "seconds": 33
+ },
+ {
+  "id": "ahava",
+  "platform": "shopify",
+  "seen": 164,
+  "on_sale": 33,
+  "changes": 0,
+  "status": "ok",
+  "seconds": 1
+ },
+ {
+  "id": "dealcosmetics",
+  "platform": "shopify",
+  "seen": 5564,
+  "on_sale": 1004,
+  "changes": 29,
+  "status": "ok",
+  "seconds": 23
+ },
+ {
+  "id": "laline",
+  "platform": "shopify",
+  "seen": 346,
+  "on_sale": 1,
+  "changes": 1,
+  "status": "ok",
+  "seconds": 2
+ },
+ {
+  "id": "newpharm",
+  "platform": "woocommerce",
+  "status": "error",
+  "error": "ConnectionError: HTTPSConnectionPool(host='newpharm.co.il', port=443): Max retries exceeded with url: /wp-json/wc/store/v1/products?per_page=100&page=1 (Caused by NewConnectionError(\"HTTPSConnection(host='newpharm.co.il', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+  "seconds": 256,
+  "tries": 3,
+  "first_error": "ConnectionError: HTTPSConnectionPool(host='newpharm.co.il', port=443): Max retries exceeded with url: /wp-json/wc/store/v1/products?per_page=100&page=1 (Caused by NewConnectionError(\"HTTPSConnection(host='newpharm.co.il', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))"
+ },
+ {
+  "id": "drugstore",
+  "platform": "magento",
+  "status": "error",
+  "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.drugstore.co.il/graphql",
+  "seconds": 0
+ }
+]

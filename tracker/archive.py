@@ -101,19 +101,31 @@ def todays_targets(day: str) -> list[dict]:
     done = {r["url"] for r in rows if r["result"] in ("submitted", "saved", "recent") and r.get("job_id", "") not in failed}
     out = []
     for s in load_stores():
+        due = []
         for r in read_csv(CURRENT / f"{s['id']}.csv"):
-            if r["on_sale"] != "1" or not r["url"] or r["url"] in done:
+            if r["on_sale"] != "1" or not r["url"]:
                 continue
             # only products seen on sale in the last 2 days (skip ones that disappeared)
             if (dt.date.fromisoformat(day) - dt.date.fromisoformat(r["last_seen"])).days > 1:
                 continue
             if bucket(r["url"]) != b:
                 continue
-            out.append({"store": s["id"], "product_id": r["product_id"], "url": r["url"], "sale_since": r["sale_since"]})
-    # longest discounts first; among discounts of the same age, a fixed shuffle (by URL hash) so that
-    # every store gets its share instead of the stores listed first in stores.json taking all of it
-    out.sort(key=lambda r: (r["sale_since"] or "9999", hashlib.md5(r["url"].encode()).hexdigest()[8:]))
-    return out
+            due.append({"store": s["id"], "product_id": r["product_id"], "url": r["url"], "sale_since": r["sale_since"]})
+        # inside a store: longest discounts first, discounts of the same age in a fixed shuffle (by URL hash)
+        due.sort(key=lambda r: (r["sale_since"] or "9999", _shuffle_key(r["url"])))
+        # a page's place is how far down its own store's list it stands (0 to 1), counted over all the
+        # store's pages of the day, also those already sent, so the order is the same in every run of the day
+        for i, r in enumerate(due):
+            if r["url"] not in done:
+                out.append(((i + 0.5) / len(due), _shuffle_key(r["url"]), r))
+    # every store gets the same share of its pages due today, whatever the age of its discounts:
+    # when a run stops, about the same fraction of each store's list has been sent
+    out.sort(key=lambda t: t[:2])
+    return [r for _, _, r in out]
+
+
+def _shuffle_key(url: str) -> str:
+    return hashlib.md5(url.encode()).hexdigest()[8:]
 
 
 CAPTURE_FAILED = "capture-failed"  # log result of an accepted request that the archive failed to save
@@ -549,6 +561,9 @@ def submit_all(batch: list[dict], saver, logfile, day: str, deadline: float, wor
         print(f"the account's daily limit was not lifted before the run's time was over; {len(pending)} pages stay due", flush=True)
     elif pending and down["strikes"]:
         print(f"the Wayback Machine did not answer until the run's time was over; {len(pending)} pages stay due", flush=True)
+    elif pending and down["until"] > time.time():
+        # a page sent before the stop was answered meanwhile, so the strikes are back at zero, but the stop still ran
+        print(f"the run's time was over during a stop after the Wayback Machine did not answer; {len(pending)} pages stay due", flush=True)
     elif pending and not saver.stop.is_set():
         print(f"{len(pending)} pages of paused sites were not submitted; they stay due", flush=True)
     if outcomes:
