@@ -4,9 +4,10 @@ for that day appear on the saved page.
 
 Read-only: prints a table to the job log (and to the GitHub job summary); writes nothing to data/.
 It talks only to web.archive.org, never to the stores. Run it from the manual workflow
-"check archived snapshots" or locally:  python -m checks.snapshots [per_store] [store ...]
+"check archived snapshots" or locally:  python -m checks.snapshots [per_store] [store ...] [day]
 Store ids after the number limit the check to those stores (a large sample of one store fits in
-the workflow's 30 minutes; a large sample of all of them does not).
+the workflow's 30 minutes; a large sample of all of them does not). A day (2026-12-25) among them
+limits it to discounts that began on that day, for looking at one bulk restart.
 
 How to read the result
   both     the price and the "before" price of that day are both on the saved page
@@ -104,7 +105,8 @@ def price_on(history: list[dict], product_id: str, day: str) -> tuple[str, str]:
     return out
 
 
-def pick_sample(per_store: int, first_day: str, last_day: str, only: set[str] | None = None) -> list[dict]:
+def pick_sample(per_store: int, first_day: str, last_day: str, only: set[str] | None = None,
+                began: str | None = None) -> list[dict]:
     """Per store, the products on sale since the first day of tracking and still seen on the last
     one, whose page we submitted at least once.
 
@@ -114,7 +116,8 @@ def pick_sample(per_store: int, first_day: str, last_day: str, only: set[str] | 
     a copy older than that would show another price.
 
     The choice is fixed (by a hash of the URL), so two runs check the same pages. `only` limits the
-    sample to the named stores."""
+    sample to the named stores. `began` limits it to discounts that began on that day and whose page
+    we submitted since; their rows carry `since` too."""
     submitted: dict[str, tuple[str, str]] = {}  # url -> (day, job id) of the last accepted request
     for f in sorted(ARCHIVE_LOG.glob("*.csv")):
         for r in read_csv(f):
@@ -127,8 +130,12 @@ def pick_sample(per_store: int, first_day: str, last_day: str, only: set[str] | 
             continue
         live = [r for r in read_csv(CURRENT / f"{s['id']}.csv")
                 if r["on_sale"] == "1" and r["last_seen"] == last_day and r["url"] in submitted]
-        rows = sorted((r for r in live if r["sale_since"] == first_day), key=shuffle)
-        if not rows:
+        if began:
+            rows = sorted((dict(r, since=began) for r in live
+                           if r["sale_since"] == began and submitted[r["url"]][0] >= began), key=shuffle)
+        else:
+            rows = sorted((r for r in live if r["sale_since"] == first_day), key=shuffle)
+        if not rows and not began:
             rows = sorted((dict(r, since=r["sale_since"]) for r in live
                            if r["sale_since"] and submitted[r["url"]][0] >= r["sale_since"]),
                           key=lambda r: (r["sale_since"], shuffle(r)))
@@ -455,17 +462,20 @@ def main(argv: list[str]) -> int:
     if argv and argv[0] == "break":
         return break_main(argv[1:])
     per_store = int(argv[0]) if argv else 4
-    only = set(argv[1:]) or None
+    is_day = re.compile(r"\d{4}-\d{2}-\d{2}$").match
+    began = next((a for a in argv[1:] if is_day(a)), None)
+    only = {a for a in argv[1:] if not is_day(a)} or None
     unknown = (only or set()) - {s["id"] for s in load_stores()}
     if unknown:
         print("unknown store id: " + ", ".join(sorted(unknown)), flush=True)
         return 2
     days = sorted(f.stem for f in RUNS.glob("*.json"))  # the days a collection ran
     first_day = days[0]
-    sample = pick_sample(per_store, first_day, days[-1], only)
-    print(f"{len(sample)} pages to check: on sale every day from {first_day} to {days[-1]}", flush=True)
+    sample = pick_sample(per_store, first_day, days[-1], only, began)
+    print(f"{len(sample)} pages to check: on sale every day from {began or first_day} to {days[-1]}", flush=True)
     younger = {t["store"]: min(x["since"] for x in sample if x["store"] == t["store"]) for t in sample if t.get("since")}
-    note = ("Stores with no discount running since the first day, sampled by their longest-running discounts: "
+    note = ((f"Only discounts that began on {began}, with a page submitted since: " if began else
+             "Stores with no discount running since the first day, sampled by their longest-running discounts: ")
             + ", ".join(f"{k} (since {v})" for k, v in younger.items()) + ".") if younger else ""
     if note:
         print(note, flush=True)

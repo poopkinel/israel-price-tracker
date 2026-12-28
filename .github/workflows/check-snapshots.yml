@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       per_store:
-        description: "Pages to check per store, optionally followed by store ids to limit the check to, e.g. 20 dealcosmetics"
+        description: "Pages to check per store, optionally followed by store ids and a day a discount began, e.g. 20 dealcosmetics 2026-12-25"
         required: false
         default: "4"
       full_price_days:

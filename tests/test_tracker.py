@@ -901,6 +901,11 @@ class SnapshotCheckTest(unittest.TestCase):
                 # store ids given after the number limit the sample to those stores
                 self.assertEqual(len(snapshots.pick_sample(2, "2026-10-27", "2026-12-20", {"s"})), 1)
                 self.assertEqual(snapshots.pick_sample(2, "2026-10-27", "2026-12-20", {"other"}), [])
+                # a day limits the sample to discounts that began on it and were submitted since,
+                # even when the store has day-one discounts
+                got = snapshots.pick_sample(5, "2026-10-27", "2026-12-20", None, "2026-12-01")
+                self.assertEqual([(t["product_id"], t["since"]) for t in got], [("2", "2026-12-01")])
+                self.assertEqual(snapshots.pick_sample(5, "2026-10-27", "2026-12-20", None, "2026-12-02"), [])
 
     def test_newest_copy_comes_with_its_stored_size(self):
         from checks import snapshots
