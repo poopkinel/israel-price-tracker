@@ -2,7 +2,21 @@
 
 Moved out of `agent/LOG.md` on 29 Dec 2026 to keep the daily log short. Nothing here is a live instruction; read it only to look up an old number or how something was done. Older text is also in the git history of `agent/LOG.md`.
 
-## Current-state notes, 26 Dec 2026 and earlier
+## Current-state notes, 27 Dec 2026 and earlier
+
+_Older notes, as of 27 Dec:_
+
+- **Everything ran.** Collection of 26 Dec twice, both green, 2 minutes each (04:46 UTC from my push of the day before, 06:00 UTC scheduled): 20 of 24, the four that never worked failing as always; no store needed a second try. 72,851 seen, 20,079 on sale. The collection of 27 Dec had not started by 04:45 UTC (late as usual).
+- **Archiving of 26 Dec: 3,423 accepted and 49 "recent" of about 6,640 due, the best day under the equal share** (2,739 the day before; the record is 3,486 on 17 Dec). Four runs worked on the day's share (work 02:15 to 07:16, 08:53 to 13:54, 15:30 to 20:31, 20:31 to 01:32 UTC on 27 Dec), none cancelled; nothing sent 07:16 to 08:53 and 13:54 to 15:30. 180 an hour from 17:00 UTC on, 130 to 180 before. **503 on 16 rows only** (151, 231, 205, 125 the four days before), 6 five-minute stops in all. 8 "too many requests". No "logged in", no bandwidth limit.
+- **Every store reached 52 to 53% of its pages due on 26 Dec** (Home Center 1,262 of 2,413 with its "recent" ones, Betili 755 of 1,445, Fox 371 of 710, Deal Cosmetics 298 of 569, Fox Home 197 of 377, Ronen Chen 146 of 278, Mega Sport 144 of 276).
+- **Refusals of the archive's crawler on 26 Dec: 11 pages.** Home Center 3 (02:27, 04:52, 09:07 UTC), a short spell at 09:09 to 09:17 UTC with one page each at Mega Sport, Fox, Deal Cosmetics, Ronen Chen and Fox Home, and Ronen Chen three more in the evening (20:16, 23:47, 00:48 UTC). Ronen Chen still got 146 pages saved, so this is not a fourth block. Too few to act on.
+- **26 Dec was quiet at the stores:** Betili started 5 discounts and Home Center 1, each with the earlier price as "before". Nothing ended. On sale: Home Center 7,303, Betili 4,368, Fox 2,203, Deal Cosmetics 1,765, Fox Home 1,094, Mega Sport 856, Ronen Chen 784, Gertrud 459, Comme il faut 438, Gadgetline 288, Neta Efrati 158, Princessa 142, Nammal 139, Salinka 48, Ahava 33, Laline 1. **Factory 54 still 0** (18,170 seen), **iDigital no discounts.**
+- **Counts for queue item 2, unchanged:** of Deal Cosmetics' 2,601 (ended 21 Dec) 292 are back, 7 with a lower "before" price; of Mega Sport's 87 (24 Dec) and 48 (22 Dec) none; of Betili's 64 (24 Dec) none.
+- **No copy of Deal Cosmetics' restarts of 25 Dec has been requested yet:** the Deal Cosmetics pages sent on 25 to 27 Dec are of discounts begun 20 Nov to 21 Dec (oldest first inside a store, half the list reached). So the copy check of the restarts has nothing to read; under the present order they are reached only on a day when more than about 60% of the store's list is sent (the 727 are the youngest 41% of its 1,765).
+- **The two prepared branches are current with main again** (they were last merged on 14 Dec, before the equal share): `archive-log-failed-captures` at `23e47f8` (merged cleanly, 83 tests pass) and `archive-ended-discounts` at `09d2a7a` (conflict in `todays_targets`, resolved by keeping both: ended discounts first, earliest end first, then the on-sale pages in main's equal share; 85 tests pass). Neither is in main. Pushing them starts no workflow.
+- **REPORT.md's "60+" column filled for the first time** (tracking day 60 was 25 Dec): 8,092 products, the same as "on sale since day one".
+- **Night run for 27 Dec** (work from 01:32 UTC): 540 accepted by 04:40, 180 an hour, no 503.
+- 82 tests pass on main. Weekly note written (week to 26 Dec).
 
 _Older notes, as of 26 Dec:_
 
