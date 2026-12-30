@@ -1307,3 +1307,9 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-30,betili,102743,https://www.betili-shop.com/102743.html,2026-12-02,submitted,spn2-5b1da3248213c7d9ddbef78b44b395aae987eeed,2026-12-30T05:14:01
 2026-12-30,dealcosmetics,7700051591427,https://www.dealcosmetics.co.il/products/tapuach-moisturizing-anti-wrinkle-cream-50ml,2026-12-01,submitted,spn2-ec12ede300b5d081c83d238313a59c84184dc9b5,2026-12-30T05:14:01
 2026-12-30,fox,14872674238834,https://fox.co.il/products/9269660500,2026-11-16,submitted,spn2-33a571c530d98016e13a8ec08877f94aa7c2fcce,2026-12-30T05:14:02
+2026-12-30,foxhome,8691191939222,https://www.foxhome.co.il/products/1130899,2026-12-07,error:ConnectionError,,2026-12-30T05:22:17
+2026-12-30,betili,508891,https://www.betili-shop.com/508891.html,2026-12-02,error:ConnectTimeout,,2026-12-30T05:24:08
+2026-12-30,betili,110511,https://www.betili-shop.com/110511.html,2026-12-02,error:ConnectTimeout,,2026-12-30T05:24:42
+2026-12-30,commeilfaut,8435670515800,https://comme-il-faut.com/products/תכשיט-שי-לחובר-500545,2026-10-27,error:ConnectTimeout,,2026-12-30T05:25:49
+2026-12-30,homecenter,8112036937975,https://www.homecenter.co.il/products/2020064685,2026-10-27,error:ConnectTimeout,,2026-12-30T05:25:56
+2026-12-30,megasport,8955576287368,https://www.megasport.co.il/products/adhq9527,2026-10-27,error:ConnectionError,,2026-12-30T05:26:35
