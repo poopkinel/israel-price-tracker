@@ -2285,3 +2285,7 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-30,betili,103393,https://www.betili-shop.com/103393.html,2026-12-04,http-503,,2026-12-30T14:25:14
 2026-12-30,betili,104722,https://www.betili-shop.com/104722.html,2026-12-04,http-503,,2026-12-30T14:25:14
 2026-12-30,betili,111627,https://www.betili-shop.com/111627.html,2026-12-04,error:ConnectionError,,2026-12-30T14:26:11
+2026-12-30,homecenter,10057770959095,https://www.homecenter.co.il/products/1786538475005,2026-10-27,http-503,,2026-12-30T14:31:00
+2026-12-30,homecenter,8112240591095,https://www.homecenter.co.il/products/1662623213445,2026-10-27,submitted,spn2-83d1fd229169bdc277e802dd3db335237f57ce40,2026-12-30T14:41:06
+2026-12-30,fox,15162516373874,https://fox.co.il/products/8500325152,2026-11-16,submitted,spn2-d8b8f3722c6cce47c9786347883c645720e5d7fa,2026-12-30T14:41:11
+2026-12-30,foxhome,8335058763926,https://www.foxhome.co.il/products/0296730100,2026-12-07,submitted,spn2-9cb82580d9339d0835bb11cbaa0a6a14a7c9fdea,2026-12-30T14:41:12
