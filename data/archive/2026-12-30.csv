@@ -1316,3 +1316,4 @@ date,store,product_id,url,sale_since,result,job_id,submitted_at
 2026-12-30,homecenter,9773501251831,https://www.homecenter.co.il/products/1756113674090,2026-10-27,error:ConnectionError,,2026-12-30T05:31:56
 2026-12-30,homecenter,8165157077239,https://www.homecenter.co.il/products/4045100002,2026-10-27,error:ConnectionError,,2026-12-30T05:47:15
 2026-12-30,homecenter,9494514827511,https://www.homecenter.co.il/products/1721132833883,2026-10-27,error:ConnectTimeout,,2026-12-30T06:12:08
+2026-12-30,homecenter,9989968888055,https://www.homecenter.co.il/products/1780322422281,2026-10-27,error:ConnectionError,,2026-12-30T06:47:53
