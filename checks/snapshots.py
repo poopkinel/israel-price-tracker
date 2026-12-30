@@ -27,7 +27,9 @@ full price charged (the days between a bulk end and a bulk restart):
     python -m checks.snapshots break <store> <first day> <last day> [; <store> <first> <last> ...] [pages]
 It takes every product that was on sale before the first day and at full price on every day of the
 range, asks the archive's index once per store for all copies of the store's pages made in those
-days by anyone, and reads up to [pages] of the copies found (default 20):
+days by anyone, and reads up to [pages] of the copies found (default 20). When that lookup fails or
+lists no page of the store at all, which has happened for days with known copies, up to 60 of the
+products' pages are looked up one by one instead, those we sent in these days first:
   full     the full price of that day is on the saved page and the earlier sale price is not
   sale     the earlier sale price is on the saved page next to a currency sign or a price label:
            at that moment the page still (or again) showed the discount
@@ -294,7 +296,24 @@ def copies_between(session, prefix: str, first: str, last: str) -> tuple[dict[st
     return out, len(rows) >= COPIES_LIMIT
 
 
-PAGE_LOOKUPS = 60  # at most this many pages are looked up one by one when the store-wide lookup fails
+PAGE_LOOKUPS = 60  # at most this many pages are looked up one by one when the store-wide lookup fails or lists nothing
+
+
+def sent_between(store: str, first: str, last: str) -> set[str]:
+    """Addresses of the store's pages for which the archive accepted a request of ours on one of
+    these UTC days. The log files are named by the Israeli day, so the neighbouring files are read too."""
+    day = dt.date.fromisoformat
+    names = {(day(first) + dt.timedelta(days=n)).isoformat() for n in range(-1, (day(last) - day(first)).days + 2)}
+    return {r["url"] for name in sorted(names) if (ARCHIVE_LOG / f"{name}.csv").exists()
+            for r in read_csv(ARCHIVE_LOG / f"{name}.csv")
+            if r.get("store") == store and r.get("result") in ("submitted", "saved")
+            and first <= (r.get("submitted_at") or "")[:10] <= last}
+
+
+def lookup_order(listed: list[str], sent: set[str]) -> list[str]:
+    """The pages to look up one by one: those we sent in these days first (a copy of them is the
+    likeliest to exist), each group in a fixed order, so that two runs ask about the same pages."""
+    return sorted(listed, key=lambda u: (u not in sent, hashlib.md5(u.encode()).hexdigest()))
 
 
 def copies_of_pages(session, urls: list[str], first: str, last: str) -> dict[str, list[tuple[str, str]]]:
@@ -395,27 +414,35 @@ def break_main(args: list[str]) -> int:
         urls = {r["product_id"]: r["url"] for r in read_csv(CURRENT / f"{store}.csv") if r.get("url")}
         back = sum(1 for p in products.values() if p["back"])
         head = f"{store}, {first} to {last}: {len(products)} products at full price on every one of these days after a discount ({back} discounted again later)"
+        # An empty store-wide answer is not trusted: on 30 Dec 2026 the index listed no Deal Cosmetics
+        # page for 27 Dec, a day from which 16 copies had been read two days before. So an empty
+        # answer, like a failed one, is followed by lookups of single pages.
         try:
             copies, cut = copies_between(s, store_prefix(stores[store]), first, last)
+            doubt = "" if copies else "listed no copy of any page of the store"
         except (requests.RequestException, ValueError) as e:
-            time.sleep(DELAY)
+            copies, cut, doubt = {}, False, f"was not answered ({failure(e)})"
+        time.sleep(DELAY)
+        one_by_one = None
+        if doubt:
             listed = [urls[pid] for pid in products if urls.get(pid)]
-            asked = copies_of_pages(s, listed, first, last) if 0 < len(listed) <= PAGE_LOOKUPS else {}
+            sent = sent_between(store, first, last)
+            ask = lookup_order(listed, sent)[:PAGE_LOOKUPS]
+            asked = copies_of_pages(s, ask, first, last)
             if not asked:
-                why = ("" if 0 < len(listed) <= PAGE_LOOKUPS
-                       else f" (too many pages to look up one by one: {len(listed)})" if listed else "")
-                text += [f"### {head}", "", f"The archive's index did not answer ({failure(e)}){why}; nothing is known for this period.", ""]
+                text += [f"### {head}", "", f"The store-wide lookup {doubt}"
+                         + (f", and none of {len(ask)} lookups of single pages was answered" if ask else "")
+                         + "; nothing is known for this period.", ""]
                 print("\n".join(text[-4:]), flush=True)
                 continue
-            copies, cut, one_by_one = {k: v for k, v in asked.items() if v}, False, (len(asked), len(listed), failure(e))
-        else:
-            one_by_one = None
-            time.sleep(DELAY)
+            copies = {k: v for k, v in asked.items() if v}
+            one_by_one = (len(asked), len(ask), doubt, len(listed), sum(1 for u in ask if u in sent))
         found = sorted((pid for pid in products if url_key(urls.get(pid, "")) in copies),
                        key=lambda pid: hashlib.md5(urls[pid].encode()).hexdigest())
         if one_by_one:
-            first_line = (f"The store-wide lookup was not answered ({one_by_one[2]}), so the {one_by_one[1]} pages of these products "
-                          f"were looked up one by one: the index answered for {one_by_one[0]}, and {len(found)} have a copy from these days. "
+            first_line = (f"The store-wide lookup {one_by_one[2]}, so {one_by_one[1]} of the {one_by_one[3]} pages of these products "
+                          f"were looked up one by one ({one_by_one[4]} of them pages we sent in these days, asked first): "
+                          f"the index answered for {one_by_one[0]}, and {len(found)} have a copy from these days. "
                           f"Reading {min(pages, len(found))}.")
         else:
             first_line = (f"The archive holds copies of {len(copies)} of the store's pages from these days"

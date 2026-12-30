@@ -1134,6 +1134,59 @@ class FullPriceDaysTest(unittest.TestCase):
         self.assertEqual(copies["megasport.co.il/products/b"], [])   # answered: no copy
         self.assertNotIn("megasport.co.il/products/c", copies)        # not answered: left out
 
+    def test_an_empty_store_wide_answer_is_followed_by_lookups_of_single_pages(self):
+        from checks import snapshots
+        asked, out = [], []
+
+        class R:
+            status_code = 200
+            def __init__(self, rows=None, text="x"): self.rows, self.text = rows, text
+            def json(self): return self.rows
+            def raise_for_status(self): pass
+
+        class S:
+            headers = {}
+            def get(self, url, **kw):
+                params = kw.get("params")
+                if params is None:   # the saved page itself
+                    return R(text='<span class="price">₪100.00</span>')
+                asked.append(params)
+                if params.get("matchType") == "prefix":
+                    return R([["timestamp", "original"]])   # the index lists nothing for the store
+                if params["url"].endswith("/sent"):
+                    return R([["timestamp", "original"], ["20261228003000", "https://shop.example/products/sent"]])
+                return R([["timestamp", "original"]])
+
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            hist = [("2026-12-20", pid, "80.00", "100.00") for pid in ("1", "2", "3")] + \
+                   [("2026-12-28", pid, "100.00", "") for pid in ("1", "2", "3")]
+            common.append_csv(d / "hist" / "shop.csv", [dict(zip(("date", "product_id", "price", "compare_at"), r)) for r in hist],
+                              ["date", "product_id", "price", "compare_at"])
+            common.append_csv(d / "cur" / "shop.csv", [{"product_id": pid, "url": f"https://shop.example/products/{name}"}
+                                                       for pid, name in (("1", "a"), ("2", "sent"), ("3", "b"))], ["product_id", "url"])
+            common.append_csv(d / "log" / "2026-12-27.csv", [   # the Israeli day before; sent after midnight UTC
+                {"date": "2026-12-27", "store": "shop", "url": "https://shop.example/products/sent", "result": "submitted",
+                 "submitted_at": "2026-12-28T00:20:00"},
+                {"date": "2026-12-27", "store": "shop", "url": "https://shop.example/products/a", "result": "submitted",
+                 "submitted_at": "2026-12-27T23:50:00"}], archive.LOG_FIELDS)
+            with mock.patch.object(snapshots, "CURRENT", d / "cur"), mock.patch.object(snapshots, "HISTORY", d / "hist"), \
+                 mock.patch.object(snapshots, "ARCHIVE_LOG", d / "log"), mock.patch.object(snapshots.time, "sleep"), \
+                 mock.patch.object(snapshots, "load_stores", return_value=[{"id": "shop", "platform": "shopify", "base": "https://shop.example"}]), \
+                 mock.patch.object(snapshots.requests, "Session", S), mock.patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}), \
+                 mock.patch("builtins.print", lambda *a, **k: out.append(" ".join(map(str, a)))):
+                self.assertEqual(snapshots.sent_between("shop", "2026-12-28", "2026-12-28"), {"https://shop.example/products/sent"})
+                self.assertEqual(snapshots.break_main(["shop", "2026-12-28", "2026-12-28"]), 0)
+        self.assertEqual(asked[0]["matchType"], "prefix")
+        self.assertEqual(asked[1]["url"], "https://shop.example/products/sent")   # the page we sent that day is asked first
+        self.assertEqual(len(asked), 4)
+        text = "\n".join(out)
+        self.assertIn("listed no copy of any page of the store, so 3 of the 3 pages", text)
+        self.assertIn("(1 of them pages we sent in these days, asked first)", text)
+        self.assertIn("the index answered for 3, and 1 have a copy", text)
+        self.assertNotIn("The archive holds copies of 0", text)
+        self.assertIn("Result: full 1.", text)
+
 
 class CaptureCheckTest(unittest.TestCase):
     """checks/captures.py: the parts that need no network."""
