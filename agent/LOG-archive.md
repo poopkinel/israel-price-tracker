@@ -2,7 +2,22 @@
 
 Moved out of `agent/LOG.md` on 29 Dec 2026 to keep the daily log short. Nothing here is a live instruction; read it only to look up an old number or how something was done. Older text is also in the git history of `agent/LOG.md`.
 
-## Current-state notes, 27 Dec 2026 and earlier
+## Current-state notes, 28 Dec 2026 and earlier
+
+_Older notes, as of 28 Dec:_
+
+- **Everything ran.** Collection of 27 Dec (scheduled, started 05:52 UTC, green, 2 minutes): 20 of 24, the four that never worked failing as always; no store needed a second try. 72,819 seen, 20,041 on sale. The collection of 28 Dec had not started by 05:10 UTC (late as usual).
+- **Archiving of 27 Dec: 3,618 accepted and 221 "recent", the best day so far** (3,486 on 17 Dec was the record; 3,423 the day before). Four runs worked on the day's share (work 01:33 to 06:33, 09:10 to 14:11, 15:51 to 20:52, 20:52 to 01:53 UTC on 28 Dec), none cancelled; nothing sent 06:33 to 09:10 and 14:11 to 15:51. 180 an hour in every full hour. **No 503 at all, no five-minute stop**, "too many requests" 5 times, no "logged in", no bandwidth limit. Accepted per store: Home Center 1,233, Betili 804, Fox 428, Deal Cosmetics 339, Fox Home 200, Mega Sport 159, Ronen Chen 133, Gertrud 92, Comme il faut 84, Gadgetline 50, Nammal 31, Neta Efrati 26, Princessa 22, Salinka 10, Ahava 7.
+- **Refusals of the archive's crawler on 27 Dec: 15 pages, all Ronen Chen**, spread over the four runs (blocked 4, 2, 5, 4; saved 29, 29, 28, 31). Its site refuses about one page in eight; not a fourth block. Nothing at the other stores.
+- **Stores on 27 Dec:** Deal Cosmetics ended 38 discounts at exactly the "before" price (1,714 on sale); Comme il faut started 22, all restarts after three or four days at the "before" price with the earlier sale price and "before" price (693 of 990; 460 on sale); Ronen Chen ended 3 at the "before" price and listed 10 new products (782); Home Center deepened 2 (7,299). Fox 2,203, Betili 4,370, Fox Home 1,094, Mega Sport 852, Gertrud 459, Gadgetline 288, Neta Efrati 158, Princessa 142, Nammal 139, Salinka 47, Ahava 33, Laline 1. **Factory 54 still 0, iDigital no discounts.**
+- **New: the snapshot check can be limited to discounts that began on one day** (`e801002`): `per_store` input `40 dealcosmetics 2026-12-13`. Run 52226397093 read Deal Cosmetics' discounts restarted on 13 Dec (38 pages with a request since):
+  - **11 copies requested on 26 Dec (01:20 and 23:18 to 23:49 UTC): all 11 show the price and the "before" price of the data.**
+  - **16 copies requested on 27 Dec between 22:24 and 23:13 UTC (after midnight in Israel): 13 show the "before" price and not the sale price**; the page title reads "only at 219.90" where the data of 27 Dec (collected 05:52 UTC) has 186.90 of 219.90. The other 3 read "both", but the place found is the same title with the "before" price, so the sale number is probably elsewhere on the page. **So Deal Cosmetics very likely ended these discounts between 05:52 and 22:24 UTC on 27 Dec, probably at midnight Israel time; the collection of 28 Dec should show a bulk end.** Not in README yet: confirm with the data first (queue item 2).
+  - **11 pages have no copy in the index although the request was accepted** (10 requested on 26 Dec, 1 on 25 Dec; for 3 of them the index lists a copy of 26 Dec with status 204, an empty answer from the store). The job logs of 26 Dec counted every Deal Cosmetics request asked about as saved, so either the index is behind or "saved" included empty answers. Look again (queue item 2).
+  - Deal Cosmetics' pages weigh 225 KB (27 copies).
+- **Counts for queue item 2:** of Deal Cosmetics' 2,601 (ended 21 Dec) 287 are on sale now (292 had come back; some of the 38 ends of 27 Dec are among them); of Mega Sport's 87 (24 Dec) and 48 (22 Dec) none; of Betili's 64 (24 Dec) none. Still no page of Deal Cosmetics' restarts of 25 Dec has been sent (the youngest `sale_since` sent on 27 Dec was 24 Dec).
+- **Night run for 28 Dec** (work from 01:53 UTC): 496 accepted and 38 "recent" by 04:38, 180 an hour, no 503.
+- 82 tests pass on main (`e801002`). The two prepared branches were not re-merged (`tracker/archive.py` unchanged on main).
 
 _Older notes, as of 27 Dec:_
 
