@@ -2,7 +2,21 @@
 
 Moved out of `agent/LOG.md` on 29 Dec 2026 to keep the daily log short. Nothing here is a live instruction; read it only to look up an old number or how something was done. Older text is also in the git history of `agent/LOG.md`.
 
-## Current-state notes, 28 Dec 2026 and earlier
+## Current-state notes, 29 Dec 2026 and earlier
+
+_Older notes, as of 29 Dec:_
+
+- **Everything ran.** Collection of 28 Dec (scheduled, started 06:46 UTC, green, 2 minutes): 20 of 24, the four that never worked failing as always; no store needed a second try. 72,948 seen, 19,627 on sale. The collection of 29 Dec had not started by 05:00 UTC (late as usual).
+- **Archiving of 28 Dec: 2,719 accepted and 178 "recent".** Three runs worked on the day's share (work 01:53 to 06:54, 10:05 to 15:07, 19:45 to 00:46 UTC on 29 Dec; 904, 906 and 909 accepted), none cancelled; GitHub started the fourth only at 00:03 UTC on 29 Dec, so it works on 29 Dec's share. 180 an hour in every full hour. No 503, no five-minute stop, no "too many requests", no "logged in", no bandwidth limit. Accepted per store: Home Center 838, Betili 671, Fox 330, Deal Cosmetics 217, Fox Home 166, Mega Sport 132, Ronen Chen 116, Gertrud 64, Comme il faut 60, Gadgetline 41, Neta Efrati 30, Princessa 21, Nammal 21, Salinka 6, Ahava 6.
+- **Refusals of the archive's crawler on 28 Dec: 13 pages**, 12 Ronen Chen (spread over the three runs) and 1 Home Center (00:28 UTC on 29 Dec). Under the thresholds.
+- **The bulk end at Deal Cosmetics is in the data, as the copies predicted.** The collection of 28 Dec has 297 discounts ended, every one at exactly the "before" price (1,714 on sale to 1,406). By the day the discount began: 21 Dec 129 (of 160), 2 Dec 79 (of 106), 13 Dec 36 (of 38), 1 Dec 22, 4 Dec 15, 26 Nov 5, 25 Dec 5, 8 Dec 4, 7 Dec 2. Of the 16 pages of 13 Dec discounts sent on 27 Dec, 15 are among the 297. So the store raised the prices between 05:52 and 22:24 UTC on 27 Dec and the once-a-day collection recorded the end on 28 Dec: an end date in the data can be a day late. In the README (`6b732a8`).
+- **Also on 28 Dec:** Comme il faut ended 90 at exactly the "before" price, 80 of them begun 1 Dec (460 to 367 on sale). Home Center ended 14 (13 since day one, none at exactly the "before" price), changed 20 sale prices and lowered 25 full prices (7,304). Gertrud changed 46 sale prices (458), Ronen Chen 33 (786). Fox Home listed 16 new products on sale (1,105). Fox 2,201, Betili 4,352, Mega Sport 845, Gadgetline 288, Neta Efrati 158, Princessa 142, Nammal 140, Salinka 41, Ahava 33, Laline 1. **Factory 54 still 0** (18,258 seen; 27 full prices raised, 56 new products), **iDigital no discounts** (32 full prices lowered, 2 raised).
+- **Copies from 28 Dec are not in the archive's index yet.** Run 52450990204 (`full_price_days=dealcosmetics 2026-12-28 2026-12-28 40`, 04:45 UTC on 29 Dec): the index lists no copy of any Deal Cosmetics page from 28 Dec, although 217 requests were accepted that day and nearly all were reported saved. The index is behind (on 22 Dec it had 26 products' copies of the day before, a day later 51). Of the 297 products, 104 had a page sent on 27 Dec's share (some of those copies were made 00:00 to 01:53 UTC on 28 Dec) and 5 on 28 Dec's share. Ask again on 30 Dec (queue item 2).
+- **What "saved" in the job logs covers** (queue item 2 (b) of yesterday, answered by reading the code): `tracker/archive.py`, `outcome()`, counts a finished capture as saved when the store answered any 2xx or 3xx, so an empty 204 or a redirect counts. That explains pages "saved" on 26 Dec that have only a status-204 copy. Said in the README's caveats (`6b732a8`); what counts as saved is not changed (it belongs with "Waiting on you" item 5).
+- **Counts:** of Deal Cosmetics' 2,601 (ended 21 Dec) 283 are on sale now (287 the day before); of its 297 (28 Dec) none; of Mega Sport's 87 (24 Dec) and 48 (22 Dec) none; of Betili's 64 (24 Dec) none; of Comme il faut's 90 (28 Dec) none. Still no page of Deal Cosmetics' discounts begun 25 Dec has been sent (707 of them on sale).
+- **Night run for 29 Dec** (work from 00:46 UTC): 674 accepted by 04:40, 180 an hour.
+- 82 tests pass on main. The two prepared branches were not re-merged (`tracker/archive.py` unchanged on main).
+- **This log was shortened today:** current-state notes of 26 Dec and earlier and the old queue text are in `agent/LOG-archive.md`.
 
 _Older notes, as of 28 Dec:_
 
